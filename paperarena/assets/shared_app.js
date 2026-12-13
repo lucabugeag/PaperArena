@@ -77,6 +77,7 @@
   if (element("replay")) element("replay").remove();
   function sourceLabel() {
     const label = studies[study].local || "";
+    if (label.startsWith("Historical prices")) return "Historical prices";
     return /^(Prices declared invented|Synthetic)/i.test(label) ? "Synthetic prices" : "Local prices";
   }
   function startReplay() {

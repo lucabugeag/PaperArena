@@ -132,9 +132,10 @@ def main(argv=None) -> int:
     if argv and argv[0] == "portfolio":
         from . import portfolio_run
         return portfolio_run.main(argv[1:])
-    demo = sub.add_parser("demo", help="build an offline dashboard with four synthetic stocks")
+    demo = sub.add_parser("demo", help="build an offline dashboard with synthetic or historical prices")
     demo.add_argument("--out", default="paperarena-demo", metavar="NEW_DIR",
                       help="new output folder (default: paperarena-demo)")
+    demo.add_argument("--historical", action="store_true", help="replay the bundled Q1 2017 US stock prices")
     demo.add_argument("--open", action="store_true", help="open the dashboard in your browser")
     verify = sub.add_parser("verify", help="replay a saved portfolio and compare its files and dashboard")
     verify.add_argument("directory", metavar="RUN_DIR")
@@ -180,7 +181,7 @@ def main(argv=None) -> int:
 def _run(ap, args) -> int:
     if args.cmd == "demo":
         from .demo import create
-        return create(args.out, args.open)
+        return create(args.out, args.open, historical=args.historical)
     if args.cmd == "verify":
         from . import portfolio_run
         verify_args = ["--verify", args.directory]

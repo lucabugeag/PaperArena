@@ -57,3 +57,15 @@ dashboard.html
 report.md
 *.whl
 *.zip
+
+# Local study files and verification outputs
+overview.html
+*.json.sha256
+matches/
+my-run/
+
+# Public Q1 2017 example only
+!paperarena/examples/q1-2017/AAPL.csv
+!paperarena/examples/q1-2017/AMZN.csv
+!paperarena/examples/q1-2017/GOOGL.csv
+!paperarena/examples/q1-2017/MSFT.csv

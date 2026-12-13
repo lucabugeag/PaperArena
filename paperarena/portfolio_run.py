@@ -288,7 +288,7 @@ def replay(panel: str, label: str = "", origin: Optional[str] = None,
     if tuple(sorted(files)) != tuple(sorted(ENGINE_FILES)):
         raise RunProblem("the simulator did not return its seven normal files")
     if historical_note:
-        return files, page_study(doc, closes, title, historical_note, opens, warm), "Historical shared portfolio"
+        return files, page_study(doc, closes, description or "Historical replay", historical_note, opens, warm), "Paper portfolio"
     return files, page_study(doc, closes, title, note, opens, warm), "Local shared run"
 
 
@@ -368,7 +368,7 @@ def _check_name(name: Optional[str]) -> None:
 
 def run_folder(prices: str, start: str, end: str, destination: str, synthetic: bool = False,
                calendar: Optional[str] = None, name: Optional[str] = None, sources: Optional[str] = None,
-               now: Optional[datetime.datetime] = None) -> str:
+               now: Optional[datetime.datetime] = None, *, historical_note: Optional[str] = None) -> str:
     """Prepare a folder of daily CSVs with the normal preparer, run it, and return the new run folder.
 
     The run folder holds panel/ (inputs.json, tapes, prepare.json: the prepared inputs with their source
@@ -410,7 +410,8 @@ def run_folder(prices: str, start: str, end: str, destination: str, synthetic: b
                         raise RunProblem("%s already exists; a run is never overwritten" % candidate)
                     continue
                 if not written or n > 1:                     # the page names its own folder
-                    files = prepare(os.path.join(kept, "inputs.json"), sources, os.path.basename(candidate), origin)
+                    files = prepare(os.path.join(kept, "inputs.json"), sources, os.path.basename(candidate),
+                                    origin, historical_note=historical_note)
                     for filename in ENGINE_FILES + (DASHBOARD,):
                         with open(os.path.join(staging, filename), "w", encoding="utf-8", newline="") as f:
                             f.write(files[filename])

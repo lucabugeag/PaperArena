@@ -1,80 +1,80 @@
 # PaperArena
 
-**Replay a stock portfolio, compare it with buy and hold, and trace every dollar back to a fill.**
+**Compare trading strategies with buy and hold, then inspect every trade behind the result.**
 
-PaperArena v1.0.0rc1 is an offline Python simulator. Four strategies each start with $10,000 and trade the same stocks on the same days. Each strategy shares its cash across stocks. The dashboard shows daily profit and loss, stock contributions, fees, closing drawdown and the decisions behind each trade.
+PaperArena is an offline paper-trading simulator for Python 3.11+. Each strategy gets its own $10,000 account. Stocks within that account compete for the same cash. Use the dashboard to explore daily profit and loss, unfilled orders, fees and drawdowns. No broker account, API key or live feed is required.
 
-![PaperArena showing daily net P&L, fees and stock contributions for a fictional portfolio](docs/dashboard.png)
+[Quick start](#quick-start) · [Simulation rules](docs/simulator.md) · [Testing](docs/testing.md) · [MIT license](LICENSE)
 
-## Run the demo
+## A profitable quarter can still lag the benchmark
 
-Use Python 3.11 or newer in a fresh virtual environment. From the extracted source folder, run
+One-day momentum earned **$810.39** after fees in this Q1 2017 simulation. Buy and hold earned **$1,247.06** on the same four stocks. The calendar shows January, while the account total covers the full quarter.
 
-```sh
-python -m pip install .
-paperarena demo --open
-paperarena verify paperarena-demo
+![PaperArena desktop dashboard for January 2017. Momentum gained $508.22 in January and trailed buy and hold by $436.67 for the quarter.](docs/dashboard.png)
+
+[View the mobile calendar](docs/mobile.png) · [Price source and reproduction steps](paperarena/examples/q1-2017/SOURCE.md)
+
+We selected a profitable example to illustrate the dashboard. The prices are historical. The trades are simulated. This example uses AAPL, AMZN, GOOGL and MSFT from January 3 through March 31, 2017. It was selected with hindsight and cannot establish future performance.
+
+| Strategy | Ending balance | Fees | Net profit | Difference vs. holding |
+| --- | ---: | ---: | ---: | ---: |
+| Buy and hold | $11,247.06 | $8 | +$1,247.06 | — |
+| One-day momentum | $10,810.39 | $122 | +$810.39 | −$436.67 |
+| Five-close average | $10,546.62 | $58 | +$546.62 | −$700.44 |
+| Ten-close breakout | $10,538.89 | $18 | +$538.89 | −$708.17 |
+
+Momentum paid $114 more in fees than buy and hold. The remaining $322.67 of the gap came from differences in gross trading results. All balances include the cost of selling remaining positions at the final close.
+
+## Quick start
+
+Download and extract the source or clone this repository. Open a terminal in the folder containing `pyproject.toml`. The simulator uses only the Python standard library, so you can run it straight from that folder.
+
+**Windows**
+
+```powershell
+py -3 -m paperarena demo --historical --open
+py -3 -m paperarena verify paperarena-demo
 ```
 
-Building from source needs setuptools. With a downloaded wheel you can install entirely offline using `python -m pip install --no-index --no-deps paperarena-1.0.0rc1-py3-none-any.whl`. PaperArena uses the Python standard library at runtime. You can also invoke the CLI as `python -m paperarena`.
+**macOS or Linux**
 
-The demo creates **paperarena-demo/dashboard.html** and verifies the saved run. Open the file directly if you skipped `--open`. Select a day to inspect cash and fills, choose **Standings** to compare net results, or use **Replay** to step through the sessions. [See the mobile calendar](docs/mobile.png).
+```sh
+python3 -m paperarena demo --historical --open
+python3 -m paperarena verify paperarena-demo
+```
 
-Every bundled price is invented. The demo uses 43 simulated weekdays in March and April 2031. These numbers let you check an installation.
+Open `paperarena-demo/dashboard.html` directly if the browser did not open. Select **January 5** to inspect the $133.70 gain, **Standings** to compare all four accounts or **Replay** to advance one session at a time.
 
-| Strategy | Ending cash | Fees paid | Net vs. holding |
-| --- | ---: | ---: | ---: |
-| Buy and hold | $9,944.25 | $8 | $0.00 |
-| One-day momentum | $10,313.68 | $78 | +$369.43 |
-| Five-close average | $11,064.94 | $26 | +$1,120.69 |
-| Ten-close breakout | $9,578.99 | $20 | −$365.26 |
+A successful check prints `RESULT: VERIFIED`. It means a replay reproduced the saved numbers. It cannot establish that the source prices are accurate or that a strategy will be profitable.
 
-Run `paperarena demo --out another-demo` for a second copy. Existing run folders are never reused.
+Use a new folder for each run. Omit `--historical` for the synthetic exercise, for example `python3 -m paperarena demo --out paperarena-demo-synthetic`. On Windows, substitute `py -3` for `python3`.
 
 ## Use your own prices
 
-Put one CSV per symbol, such as `ALFA.csv` and `BRIX.csv`, directly in a folder named `prices`. Use the following format, in increasing date order.
-
-```csv
-Date,Open,Close
-2031-02-27,101.20,102.30
-2031-02-28,102.40,101.75
-2031-03-03,101.60,103.10
-```
-
-The excerpt shows the format only. Supply at least 11 earlier sessions for warm-up, both scoring dates and matching sessions across all files. Keep output outside the prices folder.
+After [installing the CLI](docs/testing.md#install-the-cli), put one UTF-8 file per stock in a separate `prices` folder. Name each file by symbol, such as `AAPL.csv`. Include at least 11 sessions before the scoring period and the same dates for every stock.
 
 ```sh
 mkdir runs
-paperarena portfolio --prices prices --start 2031-03-03 --end 2031-04-30 --out runs --name first --open
+paperarena portfolio --prices prices --start 2017-01-03 --end 2017-03-31 --out runs --name first --open
 paperarena verify runs/first
 paperarena portfolio --list runs
 ```
 
-To use the bundled data in the source checkout, replace `--prices prices` with `--prices paperarena/examples/demo --synthetic`. For an extra check against missing sessions, pass `--calendar sessions.csv` with a `Date` column. Without it, a date absent from every file can go unnoticed.
+Change the dates to match your files. See [CSV requirements, fees and order timing](docs/simulator.md). Each run includes copies of prices and trading records. Keep personal data and results outside the checkout.
 
-## What the results mean
+## Preview with Docker
 
-- Signals use completed closes. Orders execute at the next open. Remaining shares sell at the final close.
-- Trades use whole shares, a ten-share cap per stock and a $1 fee per filled order. The benchmark follows the same constraints and may retain cash.
-- The portfolio simulator uses supplied prices directly. It does not add spread, slippage, taxes, interest, dividends or split adjustments. Check how your input prices treat corporate actions.
-- A replay checks whether the supplied inputs and rules reproduce the saved numbers. It cannot validate a price provider, prove a sample was unseen or predict future returns.
-
-The simulator has no brokerage integration, live feed or account credentials. A saved run includes price data. Keep your own runs and research outside the repository.
-
-[Simulation rules and files](docs/simulator.md) · [Testing and release checks](docs/testing.md) · [Copyright and rights](LICENSE)
-
-## Optional local preview
-
-With Docker installed, build and serve only the generated sample dashboard.
+From the source folder, build the historical example and serve the dashboard locally.
 
 ```sh
 docker build -t paperarena-preview .
-docker run --rm -p 127.0.0.1:8080:8080 paperarena-preview
+docker run --rm --read-only -p 127.0.0.1:8080:8080 paperarena-preview
 ```
 
-Open [the preview](http://127.0.0.1:8080/) on the same machine. Stop it with Ctrl+C.
+Open [the local preview](http://127.0.0.1:8080/) on the same computer. Stop it with Ctrl+C. Only the generated dashboard is served. It contains the example’s prices and simulated positions.
 
-## Project
+## License and data
 
-Copyright © 2026 Luca. All rights reserved. See [LICENSE](LICENSE) for the current terms.
+Copyright © 2026 Luca. PaperArena code and documentation use the [MIT License](LICENSE). Keep the copyright and permission notice with copies or substantial portions of the software.
+
+The four historical CSVs are an extract of [Cam Nugent’s S&P 500 stock data](https://www.kaggle.com/datasets/camnugent/sandp500), listed under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). [Source details and checksums](paperarena/examples/q1-2017/SOURCE.md) accompany the files.

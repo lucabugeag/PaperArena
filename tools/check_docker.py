@@ -16,9 +16,11 @@ def docker(*args, data=None):
 
 def check_context():
     # Use a synthetic checkout so a broken ignore rule cannot send local data to Docker.
-    allowed = {"README.md", "paperarena/core.py", "paperarena/examples/demo/ALFA.csv"}
+    allowed = {"README.md", "paperarena/core.py", "paperarena/examples/demo/ALFA.csv",
+               "paperarena/examples/q1-2017/AAPL.csv", "paperarena/examples/q1-2017/SOURCE.md"}
     probes = {"paperarena/probe.py", "paperarena/probe.txt", "paperarena/assets/probe.js",
-              "paperarena/fixtures/probe.csv", "paperarena/examples/demo/probe.csv", ".env"}
+              "paperarena/fixtures/probe.csv", "paperarena/examples/demo/probe.csv",
+              "paperarena/examples/q1-2017/probe.csv", ".env"}
     with tempfile.TemporaryDirectory() as tmp:
         base = Path(tmp)
         shutil.copyfile(Path(__file__).resolve().parents[1] / ".dockerignore", base / ".dockerignore")
@@ -62,7 +64,7 @@ def check_preview(image):
                 if time.monotonic() >= deadline:
                     raise
                 time.sleep(0.25)
-        if status != 200 or b"PaperArena" not in page:
+        if status != 200 or b"PaperArena" not in page or b"Historical prices from Cam Nugent" not in page:
             raise RuntimeError(f"Preview returned an unexpected page (HTTP {status})")
         if docker("exec", cid, "id", "-u").strip() == b"0":
             raise RuntimeError("Preview is running as root")

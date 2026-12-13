@@ -209,8 +209,8 @@ class FolderRun(unittest.TestCase):
     def test_failure_while_saving_leaves_no_partial_run(self):
         real = pr.prepare
 
-        def partial(panel, sources=None, label="", origin=None):
-            files = real(panel, sources, label, origin)
+        def partial(*args, **kwargs):
+            files = real(*args, **kwargs)
             del files["report.md"]
             return files
 

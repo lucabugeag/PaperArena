@@ -572,7 +572,7 @@ class Command(Base):
         self.assertEqual({n: files[n] for n in pr.ENGINE_FILES}, engine)
         self.assertEqual(files[pr.DASHBOARD], pr.page_html(study, heading=heading))
         self.assertEqual(heading, "Local shared run")
-        self.assertEqual(pr.replay(EXAMPLE_PANEL, historical_note="Example month.")[2], "Historical shared portfolio")
+        self.assertEqual(pr.replay(EXAMPLE_PANEL, historical_note="Example month.")[2], "Paper portfolio")
         code, out, err = self.call("--example", "--out", self.out, "--name", "again")
         self.assertEqual(code, 0)
         again = os.path.join(self.out, "again")

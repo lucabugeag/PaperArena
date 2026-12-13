@@ -39,3 +39,10 @@
 !paperarena/shared_portfolio.py
 !paperarena/stream.py
 !paperarena/verify.py
+
+# Public Q1 2017 example only
+!paperarena/examples/q1-2017/AAPL.csv
+!paperarena/examples/q1-2017/AMZN.csv
+!paperarena/examples/q1-2017/GOOGL.csv
+!paperarena/examples/q1-2017/MSFT.csv
+!paperarena/examples/q1-2017/SOURCE.md

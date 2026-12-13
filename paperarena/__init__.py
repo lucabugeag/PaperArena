@@ -6,4 +6,4 @@ from .money import D
 from .core import Account, FeePolicy, Order, EngineError, StaleQuoteError
 
 __all__ = ["D", "Account", "FeePolicy", "Order", "EngineError", "StaleQuoteError"]
-__version__ = "1.0.0rc1"
+__version__ = "1.0.0rc2"

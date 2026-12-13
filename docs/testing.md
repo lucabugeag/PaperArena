@@ -1,28 +1,61 @@
-# Testing PaperArena
+# Installation and release checks
 
-From a source checkout, use a disposable virtual environment to build and install the wheel. The build step can download setuptools. Installation and simulation can run offline.
+## Install the CLI
+
+Python 3.11 or later is required. The [quick start](../README.md#quick-start) works without installation. For the `paperarena` command, start in the extracted project folder and use a virtual environment.
+
+**Windows PowerShell**
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install .
+```
+
+If script execution is restricted, skip activation and run `.\.venv\Scripts\python.exe -m pip install .`, then use `.\.venv\Scripts\paperarena.exe` for the CLI.
+
+**macOS or Linux**
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install .
+```
+
+Building from source may download setuptools. With a copy of the wheel, substitute `python -m pip install --no-index --no-deps paperarena-1.0.0rc2-py3-none-any.whl` for the installation step. The installed simulator has no third-party runtime dependencies.
+
+## Verify a new installation
+
+Run the following from an empty working folder with the environment active. The historical demo includes four short [public price series](../paperarena/examples/q1-2017/SOURCE.md). The default demo uses invented prices and separate symbols.
+
+```sh
+paperarena --version
+paperarena demo --historical --out runs/history
+paperarena verify runs/history
+paperarena demo --out runs/synthetic
+paperarena verify runs/synthetic
+```
+
+Both verification commands should print `RESULT: VERIFIED`. Existing run folders are never reused. These ending balances include fees and the final sale.
+
+| Strategy | Historical Q1 2017 | Synthetic exercise |
+| --- | ---: | ---: |
+| Buy and hold | $11,247.06 | $9,944.25 |
+| One-day momentum | $10,810.39 | $10,313.68 |
+| Five-close average | $10,546.62 | $11,064.94 |
+| Ten-close breakout | $10,538.89 | $9,578.99 |
+
+## Test the wheel
+
+From a fresh checkout with an active, disposable environment and an empty `dist` directory, run
 
 ```sh
 python -m pip wheel --no-deps --wheel-dir dist .
-python -m pip install --no-index --no-deps --pre --force-reinstall --find-links dist paperarena
+python -m pip install --no-index --no-deps --force-reinstall dist/paperarena-1.0.0rc2-py3-none-any.whl
 python -I tools/check_install.py
 ```
 
-The checker confirms that Python imports the installed distribution, verifies its version, runs the console demo, replays the saved output and executes the test suite in a temporary directory containing only a copy of the tests. For a faster development loop, use `python -m unittest discover -s tests -t .` from the checkout.
-
-## What to examine before a release
-
-- Confirm the demo balances in the README and trace at least one filled order and one partial allocation. Inspect both calendar months on desktop and mobile.
-- Test invalid files, fees, ordering, shared cash, liquidation, restart recovery and changed reports. The tests use invented prices. A platform that cannot create symbolic links skips the two corresponding checks.
-- Keep a separate, read-only collection of reference runs. Replay them before accepting a change to accounting or execution. Investigate changed fills before updating expected results. Keep historical inputs, strategy experiments, credentials and real reports outside the distribution.
-- Review the source archive and wheel file lists. Compare their checksums to the release manifest. Never ship the development checkout or its Git history.
-- The CI workflow exercises the installed wheel on Linux and Windows. Its container job checks Docker's file selection with dummy files and tests a read-only, non-root preview on loopback.
-
-## Changing a rule
-
-Keep the published rule IDs stable. For a new rule, start with an invented sequence whose expected target can be calculated by hand. Cover equality, insufficient history, a next-open gap, an unaffordable entry and the final sale. Verify that changing later prices cannot change earlier decisions. Give a changed ruleset a new version before comparing it with older reports.
-
-A regression test can establish that two runs agree, even when both contain the same mistake. Use hand-calculated examples as a separate check. Evaluate trading performance on independently reserved data and include losing periods and costs.
+The checker verifies the installed import path and package version, exercises the CLI and runs the suite in a temporary directory containing only a copy of the tests. The tests cover both demos. For a quicker source-only check, run `python -m unittest discover -s tests -t .` from the checkout. Platforms without permission to create symbolic links skip two tests.
 
 ## Check the container on Linux
 
@@ -33,4 +66,12 @@ docker build -t paperarena-preview .
 python3 tools/check_docker.py paperarena-preview
 ```
 
-The checker tests the build exclusions in a temporary folder, then starts the preview on an unused loopback port. It waits up to 20 seconds for startup, compares the served page with the image, checks that the input and ledger URLs are absent and removes the test container. The image remains available for local use. Add any new public module to `.dockerignore` explicitly.
+The checker tests the build exclusions using dummy files, starts the historical preview on an unused loopback port and waits up to 20 seconds for startup. It checks that the process runs as a non-root user with a read-only filesystem, compares the served HTML to the image and checks that ledger and input paths are absent. It removes the test container and leaves the image available.
+
+## Before tagging a release
+
+- Confirm that the [workflow](../.github/workflows/ci.yml) passes on Linux and Windows and that the Docker job passes. Compare the installed version with the intended tag.
+- Reproduce the screenshots with `paperarena demo --historical --open`. Check the selected month against the full study period, and trace a partial allocation to its fees.
+- Check the source and wheel file lists, license and data credits. Keep customer inputs, personal studies, account details, keys and generated runs outside the repository. Add any new public build input to `.dockerignore` explicitly.
+- Keep read-only regression cases separately. Investigate the first difference in a replay before updating an expected result. Hand-calculated examples provide an independent check when two replays agree on the same mistake.
+- Keep existing rule IDs stable. For a new rule, test equality, insufficient history, a next-open gap, an unaffordable order, the final sale and whether changing later prices can affect earlier decisions. Give a changed ruleset a new version.

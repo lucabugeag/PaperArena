@@ -4,7 +4,7 @@ COPY LICENSE README.md pyproject.toml ./
 COPY paperarena ./paperarena
 RUN pip install --no-cache-dir .
 WORKDIR /tmp
-RUN paperarena demo --out /tmp/sample && paperarena verify /tmp/sample
+RUN paperarena demo --historical --out /tmp/sample && paperarena verify /tmp/sample
 
 FROM python:3.13-slim
 COPY --from=build /tmp/sample/dashboard.html /site/index.html

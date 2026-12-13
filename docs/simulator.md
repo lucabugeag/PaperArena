@@ -1,51 +1,88 @@
-# How the simulator works
+# How PaperArena simulates trades
 
-## Comparing four accounts
+[Quick start](../README.md#quick-start) · [Install the CLI](testing.md#install-the-cli) · [Historical data](../paperarena/examples/q1-2017/SOURCE.md)
 
-The `arena-1` rules set a long or flat target at the close of a session. Eleven warm-up closes supply the history for the first scored open. Warm-up sessions do not affect cash.
+## Accounts and trading rules
 
-| Rule | Hold shares when… |
+Each strategy has **a separate $10,000 cash account**. All stocks within a strategy draw on that one account. A purchase of Amazon can leave too little cash for Microsoft in that account. It cannot change another strategy’s cash.
+
+The four `arena-1` rules set a target of long or flat. Long means the strategy wants to own shares. Flat means it wants to hold none. The 11 sessions before the scoring period supply the history for the first decision. They do not change cash.
+
+| Strategy | Rule |
 | --- | --- |
-| `buy_and_hold` | The market opens for the first scored session. Keep requesting an entry if unfilled. Hold until final liquidation. |
-| `momentum1` | The latest close exceeds the previous close. Ties go flat. |
-| `sma5` | The latest close exceeds the average of the latest five closes, including itself. Ties go flat. |
-| `breakout10` | A close above the preceding ten closes switches the target to long. A close below their minimum switches to flat. Otherwise the target stays unchanged. |
+| Buy and hold (`buy_and_hold`) | Request shares at the first scored open. Retry while completely unfilled, then hold until the final sale. |
+| One-day momentum (`momentum1`) | Go long when the latest close exceeds the preceding close. Otherwise go flat. |
+| Five-close average (`sma5`) | Go long when the latest close exceeds the average of the last five closes, including itself. Otherwise go flat. |
+| Ten-close breakout (`breakout10`) | Go long above the highest of the previous ten closes. Go flat below their lowest. Keep the previous target on a tie or inside the range. |
 
-The `shared-cash-1` portfolio engine first sells positions whose targets went flat. It then allocates one share at a time in repeated symbol order, charging the first share of each order its $1 fee. It skips unaffordable shares and stops when a full pass adds nothing. A partial position stays at its filled quantity until exit. Alphabetical order can favor an earlier symbol when cash runs low.
+### How an order fills
 
-At the final scored close the engine sells all remaining positions and charges the exit fees. For example, buying two shares at $100 and selling both at $103 earns $6 before fees and $4 after two $1 orders. Net minus benchmark subtracts the benchmark's own net result. Closing drawdown measures declines from earlier equity peaks and can miss larger intraday moves.
+1. Compute targets using completed closes. At the following open, sell all shares of stocks whose targets went flat.
+2. Use the available balance, including sale proceeds, to buy shares of unheld stocks with long targets. Allocate one share per symbol in repeated alphabetical passes, skipping shares the account cannot afford. The first share of each order must also cover its $1 fee.
+3. Stop when a full pass adds no shares. Each stock can receive at most ten whole shares. A partial fill stays at that quantity until exit. Alphabetical order can favor earlier symbols.
+4. At the final scored close, sell all remaining shares, including any bought that morning. Each filled buy or sell costs $1. Unfilled requests cost nothing.
 
-## From prices to a verified run
+**Example from the historical demo.** On January 3, 2017, buy and hold requested ten shares of each stock. It received 8 AAPL, 6 AMZN, 5 GOOGL and 8 MSFT. The shares cost $9,979.34. Four entry fees left $16.66 in cash. Open `requests.csv` to see the shortfalls and `fills.csv` to check the balances.
 
-1. `prepare.py` validates the date alignment and creates `panel/inputs.json`, selected CSV rows and a preparation receipt.
-2. `arena.py` computes targets. `shared_portfolio.py` allocates shared cash and produces the account records. `core.py` and `money.py` supply order and accounting primitives.
-3. `portfolio_run.py` writes the records and embeds the dashboard data, JavaScript and CSS in a single HTML file.
-4. `portfolio_verify.py` replays all four strategies. It compares seven files byte for byte and compares the dashboard's embedded accounting values. The page's presentation and JavaScript are outside that check. Only open HTML from a trusted source.
+## Interpreting results
 
-| File | What to inspect |
-| --- | --- |
-| `summary.csv` | Overall return in dollars, costs, turnover, drawdown and difference from holding |
-| `days.csv` and `positions.csv` | Cash, daily equity and holdings |
-| `requests.csv` and `fills.csv` | Unfilled requests, allocations and execution prices |
-| `shared-portfolio.json` and `report.md` | Full ledger and readable summary |
-| `dashboard.html` | Calendar, standings, contributions, decision trail and replay |
+- **Net profit** is ending cash minus starting cash after the final sale. Fees are already deducted. Subtracting them again understates the result.
+- **Difference vs. holding** is the strategy’s net profit minus buy and hold’s net profit on those same prices. The benchmark uses identical cash, fees, limits and allocation order. It can hold idle cash.
+- **Closing drawdown** measures the decline from an earlier equity peak using closes. Intraday losses may be larger.
+- The simulator uses each supplied open and close as given. It adds no spread, slippage, taxes, interest, dividends or split adjustments. Review corporate actions and the adjustment convention of your input data. There is no short selling, leverage or live order routing.
 
-`paperarena verify RUN_DIR` returns 0 for a full match, 1 for a difference, 2 for an unusable run or input, 3 for an incomplete check of an older dashboard and 4 for mismatched inputs. With a prebuilt panel, add `--panel PATH/inputs.json` and retain the original panel.
+## Importing prices
 
-## Choose the right comparison
+The portfolio command reads every CSV directly inside the prices folder. Use a different folder for each group of stocks. Copy the [example CSVs](../paperarena/examples/q1-2017) to a folder named `prices` to try these commands.
 
-- `paperarena portfolio` compares strategies competing for capital across several stocks.
-- `paperarena arena --csv ALFA.csv --holdout-start 2031-03-03 --cash 2000 --cap 10 --fee 1` runs one stock with configurable cash, cap and fee.
-- `python -m paperarena.saved_compare runs/first runs/second` sets two portfolios side by side. It reports whether the selected prices match.
-- `paperarena walkthrough all` demonstrates shared cash, two assets, limited depth and recovery from a saved order stream.
-
-For independent single-stock matches, record a question, candidate, symbols and dates before examining the prices. Keep the printed digest separately. The commands below assume matching local price files for both symbols.
-
-```sh
-python -m paperarena.plan new --symbols ALFA BRIX --start 2031-03-03 --end 2031-04-30 --candidate momentum1 --question "Did momentum beat holding after fees?" --out study.json
-paperarena prepare prices --plan study.json --out panel
-python -m paperarena.panel panel/inputs.json --out matches
-python -m paperarena.plan check study.json --digest YOUR_SAVED_DIGEST --panel panel/inputs.json --run matches
+```csv
+Date,Open,Close
+2016-12-15,115.38,115.82
+2016-12-16,116.47,115.97
+2016-12-19,115.8,116.64
 ```
 
-Replace `YOUR_SAVED_DIGEST` with the value you retained. This checks consistency with the plan. It supplies no independent timestamp. These matches have separate balances per stock, so their mean differs from a shared portfolio.
+This excerpt from AAPL illustrates the format. Each `SYMBOL.csv` must use UTF-8, with columns named `Date`, `Open` and `Close`. Dates must be unique and ascending. Use plain positive decimal prices without quotes, commas, exponents or currency signs. Do not use blank rows between sessions.
+
+Supply both scoring dates and 11 preceding sessions in every file. Session dates must agree across symbols. A session absent from all files can go unnoticed. To catch that case, pass `--calendar sessions.csv` with a `Date` column listing all expected sessions, including warm-up. Keep the calendar outside the prices folder. Add `--synthetic` for invented data.
+
+Create `runs` once, outside the input folder. Give each run a new name.
+
+```sh
+paperarena portfolio --prices prices --start 2017-01-03 --end 2017-03-31 --out runs --name first --open
+paperarena verify runs/first
+```
+
+## Inspecting a saved run
+
+| File | What it shows |
+| --- | --- |
+| `panel/` | Selected price rows, the input list and a receipt with source hashes for a run made from CSVs |
+| `summary.csv` | Net profit, fees, turnover, drawdown and the comparison with holding |
+| `days.csv` and `positions.csv` | Cash, daily equity and holdings. On the last day, use `closing_equity` to include final sales and fees. |
+| `requests.csv` and `fills.csv` | Requested quantities, allocations, executed orders, prices and fees |
+| `shared-portfolio.json` and `report.md` | Full ledger and readable summary |
+| `dashboard.html` | Calendar, standings, stock contributions, decision trail and replay |
+
+`paperarena verify RUN_DIR` replays the panel, compares all seven ledger and report files byte for byte and checks the accounting values embedded in the dashboard. It does not authenticate the HTML, JavaScript, page styling or source labels. Only open HTML from a trusted source.
+
+Exit codes are 0 for a full match, 1 for a difference, 2 for unusable input, 3 for a partial check of an older dashboard and 4 for a mismatched panel. A run made with `--panel` needs the original panel. Add `--panel PATH/inputs.json` when verifying it.
+
+## Other ways to compare
+
+- `paperarena arena --csv prices/AAPL.csv --symbol AAPL --holdout-start 2017-01-03 --cash 2000 --cap 10 --fee 1` runs one stock with configurable capital, cap and fee.
+- `python -m paperarena.saved_compare runs/first runs/second` shows two saved portfolios side by side and reports whether the selected prices match.
+- `paperarena walkthrough all` demonstrates shared cash, two assets, limited order depth and recovery from a saved order stream.
+
+### Plan independent single-stock tests
+
+For a new study, choose the question, stocks, dates and rule before looking at the prices. Save the printed digest separately. The example below demonstrates the process using already-known prices. The `prices` folder must contain exactly the four listed symbols. Start with an existing `runs` directory and unused output names.
+
+```sh
+python -m paperarena.plan new --symbols AAPL AMZN GOOGL MSFT --start 2017-01-03 --end 2017-03-31 --candidate momentum1 --question "Did momentum beat holding after fees?" --out runs/study.json
+paperarena prepare prices --plan runs/study.json --out runs/panel
+python -m paperarena.panel runs/panel/inputs.json --out runs/matches
+python -m paperarena.plan check runs/study.json --digest YOUR_SAVED_DIGEST --panel runs/panel/inputs.json --run runs/matches
+```
+
+Replace `YOUR_SAVED_DIGEST` with the value you kept. This checks consistency with the saved plan. It supplies no independent timestamp. Each stock gets a separate account in this experiment, so the mean result can differ from the shared portfolio.

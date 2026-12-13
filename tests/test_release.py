@@ -1,6 +1,8 @@
-"""User-facing flows run with the installed package and synthetic data alone."""
+"""Run the documented flows offline using only data in the installed package."""
 import csv
 from decimal import Decimal
+import hashlib
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -43,6 +45,43 @@ class ReleaseChecks(unittest.TestCase):
         self.assertNotIn(str(self.work), html)
         self.assertNotIn(str(Path(demo_file).parent), html)
         self.assertIn("VERIFIED", self.command("verify", str(self.run_dir)))
+
+    def test_historical_example_matches_its_published_inputs(self):
+        self.assertIn("Historical prices", self.command("demo", "--historical"))
+        panel = self.run_dir / "panel"
+        receipt = json.loads((panel / "prepare.json").read_text(encoding="utf-8"))
+        self.assertIs(receipt["declared_synthetic"], False)
+        inputs = json.loads((panel / "inputs.json").read_text(encoding="utf-8"))
+        self.assertEqual([m["symbol"] for m in inputs["matches"]], ["AAPL", "AMZN", "GOOGL", "MSFT"])
+        source = Path(demo_file).parent / "examples/q1-2017/SOURCE.md"
+        credits = source.read_text(encoding="utf-8")
+        self.assertIn("CC0", credits)
+        for match in inputs["matches"]:
+            self.assertEqual((match["rows"], match["holdout_start"], match["end"]),
+                             (73, "2017-01-03", "2017-03-31"))
+            digest = hashlib.sha256((panel / match["csv"]).read_bytes()).hexdigest()
+            self.assertIn(digest, credits)
+        html = (self.run_dir / "dashboard.html").read_text(encoding="utf-8")
+        self.assertIn("Historical prices from Cam Nugent", html)
+        self.assertIn("simulated trades", html)
+        self.assertIn("VERIFIED", self.command("verify", str(self.run_dir)))
+
+    def test_historical_results_and_benchmark(self):
+        self.command("demo", "--historical")
+        with (self.run_dir / "summary.csv").open(encoding="utf-8", newline="") as handle:
+            rows = {row["strategy"]: row for row in csv.DictReader(handle)}
+        expected = {
+            "buy_and_hold": ("1247.06", "8", "0"),
+            "momentum1": ("810.39", "122", "-436.67"),
+            "sma5": ("546.62", "58", "-700.44"),
+            "breakout10": ("538.89", "18", "-708.17"),
+        }
+        self.assertEqual(set(rows), set(expected))
+        for strategy, values in expected.items():
+            row = rows[strategy]
+            self.assertEqual(tuple(Decimal(row[k]) for k in ("net", "fees", "net_minus_benchmark")),
+                             tuple(map(Decimal, values)))
+            self.assertEqual(Decimal(row["ending_cash"]), Decimal("10000") + Decimal(values[0]))
 
     def test_preserve_modified_ledger_and_refuse_reuse(self):
         self.command("demo")
