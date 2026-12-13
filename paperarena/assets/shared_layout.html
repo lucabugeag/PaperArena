@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><title>PaperArena | Shared portfolio</title><link rel="icon" href="data:,">
+<style><!--STYLE-->
+</style></head><body class="portfolio-view">
+<a class="skip" href="#calendar">Skip to calendar</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#dashboardView" aria-label="PaperArena home">
+      <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+        <path fill="currentColor" d="M2 26 13 5h7L9 26zm11 0L23 7l7 19h-7l-2-6-3 6z"/>
+      </svg>PaperArena
+    </a>
+    <nav aria-label="Portfolio">
+      <a href="#calendar">Calendar</a>
+      <a href="#standings">Standings</a>
+      <a href="#stockContributions">Stocks</a>
+      <a href="#balances">Balance</a>
+      <a href="#ledger">Decisions</a>
+      <a href="#trades">Trades</a>
+      <a id="replayEntry" href="?view=replay"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M4 2v12l9-6z" fill="currentColor"/></svg>Replay</a>
+    </nav>
+    <a id="replayBack" href="?">Back to portfolio</a>
+  </div>
+</header>
+<noscript>Enable JavaScript to display this paper simulation. The report runs entirely in this file.</noscript>
+<main class="wrap">
+<section id="replay" hidden aria-labelledby="replayTitle">
+<div class="intro"><div><h1 id="replayTitle" tabindex="-1">Session replay</h1><p id="replayStudy"></p>
+<p id="replayHonest">Step through a saved paper simulation. The file contains the full history. Each step reveals one trading day.</p></div></div>
+<div class="filters portfolio-filters"><label id="replayStudyFilter" hidden>Study<select id="replayStudySelect"></select></label></div>
+<div class="surface detail replaybox">
+<div class="replaybar"><button type="button" id="replayRestart">Restart</button><button type="button" id="replayPrevious">Previous trading day</button><button type="button" id="replayNext" class="primary">Next trading day</button></div>
+<p id="replayStatus" aria-live="polite"></p>
+<div class="scroll"><table id="replayTable"><caption id="replayCaption"></caption><thead><tr><th scope="col">Strategy</th><th scope="col" class="num">Closing equity</th><th scope="col" class="num">Net that day</th><th scope="col" class="num">Orders filled</th><th scope="col" class="num">Fees that day</th><th scope="col" class="num">Gap to buy and hold so far</th></tr></thead><tbody id="replayRows"></tbody></table></div>
+<p class="replayhint">Select a strategy to see its fills. Use the arrow keys to step between days or Home to restart.</p>
+<h2 id="replayFillsTitle" tabindex="-1"></h2><p id="replayFillsNote"></p>
+<div class="scroll" id="replayFillsBox" hidden><table id="replayFillsTable"><thead><tr><th scope="col">Session</th><th scope="col">Order</th><th scope="col">Stock</th><th scope="col" class="num">Shares</th><th scope="col" class="num">Fill price</th><th scope="col" class="num">Fee</th></tr></thead><tbody id="replayFills"></tbody></table></div>
+<p class="replayhint"><a id="replayLeave" href="?">Leave the replay and open the full dashboard</a>, which shows every result at once.</p>
+</div></section>
+<div id="dashboardView">
+<div class="intro">
+  <div>
+    <div class="runhead">
+      <h1>Shared portfolio</h1>
+      <details id="sourceInfo" hidden><summary id="sourceTitle">Price source</summary><p id="localRun" hidden></p></details>
+    </div>
+    <p id="studyDescription"></p>
+  </div>
+  <div class="filters portfolio-filters"><label id="studyFilter" hidden>Study<select id="study"></select></label><label>Strategy<select id="strategy"></select></label><label id="monthFilter" hidden>Calendar month<select id="month"></select></label></div>
+</div>
+<div class="workspace"><section class="surface calendar" id="calendar"><div class="calhead"><div><p class="kicker" id="calendarKicker">Daily profit and loss</p><h2 id="monthTitle"></h2></div><div class="switch" role="group" aria-label="Amount shown in each calendar day"><button type="button" id="calendarPnl" aria-pressed="true">Daily P&amp;L</button><button type="button" id="calendarHolding" aria-pressed="false">Vs. buy and hold</button></div></div>
+<p class="calnote" id="calendarNote">Select a trading day to see how the account used its cash.</p>
+<div class="week" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div><div class="grid" id="days" role="group" aria-label="Daily net profit and loss"></div>
+<dl class="month-totals"><div><dt>Monthly net P&amp;L</dt><dd id="monthNet"></dd></div><div><dt>Vs. buy and hold</dt><dd id="monthEdge"></dd></div><div><dt>Order fees</dt><dd id="monthFees"></dd></div></dl>
+<div id="calendarRelative" hidden><dl class="month-totals" id="calendarCompare"><div><dt id="calendarOwnLabel"></dt><dd id="calendarOwn"></dd></div><div><dt>Buy and hold, same day</dt><dd id="calendarBenchmark"></dd></div><div><dt>Difference</dt><dd id="calendarGap"></dd></div></dl><p id="calendarCounts"></p></div>
+<div class="tip"><span id="calendarDaySummary" aria-live="polite"></span><span class="tiplinks"><a href="#dayTitle">View day ledger</a> <a href="#exercise" id="exerciseLink">Opening exercise</a> <a href="#calendar" id="calendarDayLink">Link to this day</a></span></div></section>
+<aside class="portfolio-side"><section class="monthcard"><div class="monthlabel">Net P&amp;L · Full period</div><div class="nethead"><p id="net" class="stat"></p><svg id="trend" viewBox="0 0 120 48" width="120" height="48" aria-hidden="true"></svg></div><dl><div><dt>Versus buy and hold</dt><dd id="edge"></dd></div><div><dt>Order fees</dt><dd id="fees"></dd></div><div><dt>Maximum closing drawdown</dt><dd><a id="dd" href="#drawdownDetails" aria-label="Inspect maximum closing drawdown"></a></dd></div></dl></section>
+<section class="surface compact" id="stockContributions" aria-labelledby="contributionTitle"><div class="rankhead"><h2 id="contributionTitle">Stock contributions</h2><select id="rankScope" aria-label="Stock contribution period"><option value="all">Full study</option><option value="month">This month</option><option value="day">Selected day</option></select></div><label class="rankbasis">Measure <select id="rankBasis"><option value="own">Net P&amp;L</option><option value="gap">Gap vs. buy and hold</option></select></label><p id="rankLabel" class="sr"></p><div class="switch"><button id="winners" aria-pressed="true">Top winners</button><button id="losers" aria-pressed="false">Top losers</button></div><ol id="ranks"></ol><details id="rankBreakdown"><summary>How the totals add up</summary><p id="rankSum" aria-live="polite"></p></details>
+<details id="lastLeader" hidden><summary>What happened to last month’s top stock?</summary>
+<p id="lastLeaderText" aria-live="polite"></p>
+<dl id="lastLeaderFigures" class="leaderfigures"><div><dt id="lastLeaderPriorLabel"></dt><dd id="lastLeaderPrior"></dd></div><div><dt id="lastLeaderNowLabel"></dt><dd id="lastLeaderNow"></dd></div><div><dt>Rank this month</dt><dd id="lastLeaderRank"></dd></div><div><dt>Median stock this month</dt><dd id="lastLeaderMedian"></dd></div></dl>
+<p id="lastLeaderLinks" class="leaderlinks"><a id="lastLeaderPriorLink" href="#stockDetails"></a><a id="lastLeaderNowLink" href="#stockDetails"></a></p>
+<p class="leadernote">This describes one account that already exists. It is not a strategy for buying last month’s winner, and one month’s leader says nothing dependable about the next.</p></details></section></aside></div>
+<section class="surface detail" id="balances" aria-labelledby="balanceTitle"><div class="secthead"><h2 id="balanceTitle">Account balance at each close</h2><div class="switch" role="group" aria-label="Chart period"><button id="balanceAll" aria-pressed="true">Full study</button><button id="balanceMonth" aria-pressed="false">Selected month</button></div></div>
+<p id="balancePeriod"></p>
+<div id="balanceFigures">
+<div class="balance-legend"><span><svg width="34" height="10" aria-hidden="true"><line x1="1" y1="5" x2="33" y2="5" class="own-line"/></svg><span id="balanceOwnLabel"></span></span><span id="balanceHoldingLegend"><svg width="34" height="10" aria-hidden="true"><line x1="1" y1="5" x2="33" y2="5" class="holding-line"/></svg>Buy and hold</span></div>
+<div id="balanceChart"></div>
+<div class="balance-inspect"><label for="balanceDay">Inspect a close</label><input type="range" id="balanceDay" min="0" step="1"><p id="balanceReadout" aria-live="polite"></p></div>
+<dl class="month-totals" id="balanceTotals"><div><dt>Sessions ahead</dt><dd id="balanceAhead"></dd></div><div><dt>Tied</dt><dd id="balanceTied"></dd></div><div><dt>Behind</dt><dd id="balanceBehind"></dd></div><div><dt id="balanceEndLabel">Closing gap</dt><dd id="balanceEnd"></dd></div><div><dt>Change in gap over the period</dt><dd id="balanceChange"></dd></div><div><dt id="balanceHighLabel">Highest observed gap</dt><dd id="balanceHigh"></dd></div><div><dt id="balanceLowLabel">Lowest observed gap</dt><dd id="balanceLow"></dd></div></dl>
+<p id="balanceNote"></p>
+<details><summary>Closing balances as text</summary><div class="scroll balance-table"><table><caption id="balanceCaption"></caption><thead><tr><th>Close</th><th class="num" id="balanceOwnHead"></th><th class="num">Buy and hold</th><th class="num">Gap</th></tr></thead><tbody id="balanceRows"></tbody></table></div></details>
+<small>Gap is the selected strategy minus buy and hold at the same close, on the $1.00 fills shown in the calendar. Both lines share one dollar axis. The $10,000 starting balance is not counted as a session. Days ahead describe this one historical path and are not a chance of winning.</small></div></section>
+<section class="surface detail" id="stockDetails" hidden aria-labelledby="stockTitle"><h2 id="stockTitle">Stock contribution</h2>
+<p id="stockPeriod"></p>
+<dl class="month-totals"><div><dt>Gross price P&amp;L</dt><dd id="stockGross"></dd></div><div><dt>Order fees</dt><dd id="stockFees"></dd></div><div><dt>Net contribution</dt><dd id="stockNet"></dd></div><div><dt>Same stock in buy and hold</dt><dd id="stockHolding"></dd></div><div id="stockGapBox" hidden><dt>Net minus buy and hold (relative)</dt><dd id="stockGap"></dd></div></dl>
+<section id="stockSession" aria-labelledby="stockSessionTitle" hidden><h3 id="stockSessionTitle">When the price moved</h3>
+<dl class="month-totals" id="stockSessionAmounts"><div><dt>Previous close to open</dt><dd id="stockOvernight"></dd><small id="stockOvernightMath"></small></div><div><dt>Open to close</dt><dd id="stockIntraday"></dd><small id="stockIntradayMath"></small></div></dl><p id="stockSessionNote"></p></section>
+<p id="stockMoves"></p><p id="stockGapMoves" hidden></p><p id="stockGapNote" hidden></p>
+<details id="stockDaysBox"><summary>Daily contributions and fills</summary><div class="scroll"><table id="stockDaysTable"><thead><tr><th>Date</th><th>Fills</th><th class="num">Shares at close</th><th class="num">Gross P&amp;L</th><th class="num">Fees</th><th class="num">Net P&amp;L</th><th class="num gapcol" hidden>Buy and hold net</th><th class="num gapcol" hidden>Daily difference (relative)</th></tr></thead><tbody id="stockDays"></tbody><tfoot id="stockDaysTotal" hidden></tfoot></table></div></details>
+</section>
+<details class="guide" id="drawdownDetails"><summary>When did the portfolio fall furthest from its peak?</summary>
+<p id="drawdownSize"></p><ol id="drawdownDates"></ol><small>The full study starts at $10,000. Each later observation uses account equity at the close, including fees. Select a date to inspect the account.</small></details>
+<section class="surface detail" id="ledger"><div class="secthead"><h2 id="dayTitle" tabindex="-1"></h2><strong id="delta" class="daynet"></strong></div>
+<div class="capital"><dl><div><dt>Closing equity</dt><dd id="equity"></dd></div><div><dt>Cash at close</dt><dd id="cash"></dd></div><div><dt>Stock at close</dt><dd id="invested"></dd></div></dl></div>
+<details id="closingPnl"><summary>Profit since the start through this close</summary>
+<div class="capital" id="closingPnlAmounts"><dl><div><dt>Closed trades (realized)</dt><dd id="closedNet"></dd></div><div><dt>Open positions (unrealized)</dt><dd id="openNet"></dd></div><div><dt>Total after fees</dt><dd id="sinceStartNet"></dd></div></dl></div>
+<p id="closingPnlNote"></p></details>
+<details id="sellAll"><summary>What if I sold my remaining shares at this close?</summary>
+<div class="capital" id="sellAllAmounts"><dl><div><dt>Additional sell orders</dt><dd id="sellAllOrders"></dd></div><div><dt>Additional fees</dt><dd id="sellAllFees"></dd></div><div><dt>Cash after the sale</dt><dd id="sellAllCash"></dd></div><div><dt>Net versus starting cash</dt><dd id="sellAllNet"></dd></div></dl></div>
+<p id="sellAllNote"></p>
+<div class="scroll" id="sellAllBox" hidden><table id="sellAllTable"><thead><tr><th>Stock still held</th><th class="num">Shares</th><th class="num">Closing price</th><th class="num">Sale proceeds</th><th class="num">Fee</th></tr></thead><tbody id="sellAllRows"></tbody></table></div>
+<p class="sellallhint">A hypothetical for this one close. The calendar, the replay, the holdings and every recorded result stay as the run recorded them.</p></details>
+<div id="daySplit"><h3>Where this day’s P&amp;L came from</h3>
+<div class="scroll" id="daySplitBox"><table class="costgap" id="daySplitTable"><caption class="sr">Overnight price move, open-to-close price move, order fees and net for the selected day</caption><thead><tr><th>Component</th><th class="num" id="daySplitOwn">Selected strategy</th><th class="num" id="daySplitHoldingHead">Buy and hold</th><th class="num" id="daySplitGapHead">Difference</th></tr></thead><tbody><tr><th scope="row">Overnight price move</th><td class="num" id="daySplitOvernightOwn"></td><td class="num" id="daySplitOvernightHolding"></td><td class="num" id="daySplitOvernightGap"></td></tr><tr><th scope="row">Open-to-close price move</th><td class="num" id="daySplitSessionOwn"></td><td class="num" id="daySplitSessionHolding"></td><td class="num" id="daySplitSessionGap"></td></tr><tr><th scope="row">Order fees</th><td class="num" id="daySplitFeesOwn"></td><td class="num" id="daySplitFeesHolding"></td><td class="num" id="daySplitFeesGap"></td></tr><tr><th scope="row">Net for the day</th><td class="num" id="daySplitNetOwn"></td><td class="num" id="daySplitNetHolding"></td><td class="num" id="daySplitNetGap"></td></tr></tbody></table></div>
+<p id="daySplitNote" data-state=""></p><p id="daySplitMissing" hidden></p>
+<small id="daySplitHelp">Overnight is the shares held at the previous close times the change from that close to this day’s open. Open-to-close is the shares held after the opening orders times the change from the open to the close. Fees are every order filled on the day. The two price moves minus fees equal the day’s change in closing equity. Bookkeeping on the simulated holdings; it changes no rule or result.</small></div>
+<p id="allocation"></p><p id="selectedContribution" hidden></p><h3>Fills</h3><ul id="fillList"></ul>
+<div id="why"><h3 id="whyHead">Trade decision by stock</h3>
+<label class="whyPick">Stock on this day <select id="whyStock" aria-describedby="whyHelp"></select></label>
+<div id="whyBox" aria-live="polite" aria-labelledby="whyHead"><p id="whyTitle"></p>
+<h4 id="whySignalHead"></h4><p id="whyRule"></p><p id="whyInputs"></p><p id="whyTarget"></p>
+<h4 id="whyOpenHead"></h4><p id="whyOpen"></p><p id="whyClose"></p></div>
+<details><summary>How the simulator makes this decision</summary><p id="whyHelp">Each opening decision uses prices through the previous close. Sales release cash first. The simulator then allocates whole shares to new positions in alphabetical order, one share per stock per pass. The page checks the signal against the recorded target before showing its price inputs.</p></details></div>
+<div id="exercise" data-state=""><h3 id="exerciseHead">Opening exercise to copy</h3><p id="exerciseNote"></p>
+<textarea id="exerciseText" readonly rows="12" spellcheck="false" wrap="off"></textarea>
+<p class="exerciseTools"><button type="button" id="exerciseCopy">Copy exercise</button> <span id="exerciseStatus" role="status" aria-live="polite"></span></p></div>
+<div class="scroll"><table><caption>Positions and stock contributions</caption><thead><tr><th>Stock</th><th>Prior-close target</th><th class="num">Shares granted at open</th><th class="num">Shares at close</th><th class="num">Closing value</th><th class="num">Daily net P&amp;L</th></tr></thead><tbody id="positions"></tbody></table></div></section>
+<section class="surface detail" id="trades" aria-labelledby="tradesTitle"><div class="secthead"><h2 id="tradesTitle">Completed trades</h2><div class="switch" role="group" aria-label="Trades period"><button id="tradesAll" aria-pressed="true">Full study</button><button id="tradesMonth" aria-pressed="false">Selected month</button></div></div>
+<p id="tradesPeriod" class="period"></p><p id="tradesProblem" hidden></p>
+<div id="tradesBody"><div class="capital"><dl id="tradeStats"><div><dt>Completed trades</dt><dd id="tradesCount"></dd></div><div><dt>Wins after fees</dt><dd id="tradesWins"></dd></div><div><dt>Losses after fees</dt><dd id="tradesLosses"></dd></div><div><dt>Break-even after fees</dt><dd id="tradesFlat"></dd></div><div><dt>Average net per trade</dt><dd id="tradesMeanNet"></dd></div><div><dt>Average win</dt><dd id="tradesMeanWin"></dd></div><div><dt>Average loss</dt><dd id="tradesMeanLoss"></dd></div><div><dt>Median nights held</dt><dd id="tradesMedian"></dd></div></dl><p id="tradesMore"></p></div>
+<div class="tradeTools"><label>Show <select id="tradeFilter"><option value="all">All trades</option><option value="win">Wins</option><option value="loss">Losses</option><option value="flat">Break-even</option><option value="turned">Price gains erased by fees</option><option value="final">Sold at the final close</option></select></label><label>Stock <select id="tradeStock"></select></label><label>Order <select id="tradeSort"><option value="exit">By sale date</option><option value="best">Largest net gain first</option><option value="worst">Largest net loss first</option><option value="long">Longest held first</option></select></label></div>
+<p id="tradeListNote" class="period" aria-live="polite"></p>
+<div class="scroll"><table id="tradeTable"><caption class="sr">Completed trades in the selected window; choose one to inspect it</caption><thead><tr><th>Trade</th><th>Stock</th><th>Bought</th><th>Sold</th><th class="num">Shares</th><th class="num">Nights</th><th class="num">Net after fees</th></tr></thead><tbody id="tradeRows"></tbody></table></div>
+<div class="pager"><button id="tradePrev">Previous</button><span id="tradePageLabel"></span><button id="tradeNext">Next</button></div>
+<div class="capital" id="tradeDetail" tabindex="-1" aria-live="polite" hidden><h3 id="tradeDetailTitle"></h3><dl><div><dt>Bought</dt><dd id="tradeBought"></dd></div><div><dt>Sold</dt><dd id="tradeSold"></dd></div><div><dt>Shares</dt><dd id="tradeQty"></dd></div><div><dt>Entry price</dt><dd id="tradeEntryPrice"></dd></div><div><dt>Exit price</dt><dd id="tradeExitPrice"></dd></div><div><dt>Entry fee</dt><dd id="tradeEntryFee"></dd></div><div><dt>Exit fee</dt><dd id="tradeExitFee"></dd></div><div><dt>Price P&amp;L before fees</dt><dd id="tradeGross"></dd></div><div><dt>Net after both fees</dt><dd id="tradeNet"></dd></div><div><dt>Nights held</dt><dd id="tradeNights"></dd></div></dl><p id="tradeDetailNote"></p></div>
+<small id="tradesHelp">A completed trade is one stock position from its buy order to the sale that closed it, paired in the order the fills happened. Each of the two $1 order fees is counted once. Net is shares times the price change, minus both fees. Nights are calendar nights between the two dates; a position bought at an open and sold at that day’s final close counts as zero. An average describes these recorded trades only and does not predict the next one.</small></div>
+</section>
+<section class="surface comparison" id="standings" aria-labelledby="standingsTitle"><h2 id="standingsTitle">Four strategies after fees</h2><p id="standingsIntro"></p><p id="standingsProblem" class="standings-problem" role="status" hidden></p>
+<input id="allColumns" type="checkbox" aria-controls="standingsTable"><label for="allColumns">Show all columns</label>
+<div class="scroll" id="standingsBox" tabindex="0" role="region" aria-labelledby="standingsTitle"><table id="standingsTable" aria-labelledby="standingsTitle"><thead><tr><th class="num" scope="col">Place</th><th scope="col">Strategy</th><th class="num" scope="col">Starting balance</th><th class="num" scope="col">Gross price P&amp;L</th><th class="num" scope="col">Order fees</th><th class="num" scope="col">Net after fees</th><th class="num" scope="col">Ending balance</th><th class="num" scope="col">Return</th><th class="num" scope="col">Versus holding</th><th scope="col">Open</th></tr></thead><tbody id="strategies"></tbody></table></div><div id="standingsNotes"></div></section>
+<details class="guide" id="costCompare"><summary>How much of the gap to buy and hold came from prices and how much from fees?</summary>
+<div class="scroll"><table class="costgap"><caption>Full study</caption><thead><tr><th>Component</th><th class="num" id="costOwn">Selected strategy</th><th class="num">Buy and hold</th><th class="num">Gap</th></tr></thead><tbody><tr><th scope="row">Gross price P&amp;L</th><td class="num" id="costStudyGrossOwn"></td><td class="num" id="costStudyGrossHolding"></td><td class="num" id="costStudyGross" aria-label="Gross price P&amp;L gap"></td></tr><tr><th scope="row">Order fees</th><td class="num" id="costStudyFeesOwn"></td><td class="num" id="costStudyFeesHolding"></td><td class="num" id="costStudyFees" aria-label="Additional order fees"></td></tr><tr><th scope="row">Net P&amp;L after fees</th><td class="num" id="costStudyNetOwn"></td><td class="num" id="costStudyNetHolding"></td><td class="num" id="costStudyNet" aria-label="After-fee gap"></td></tr></tbody></table></div><p id="costStudyNote"></p>
+<div class="scroll"><table class="costgap"><caption id="costMonthCaption"></caption><thead><tr><th>Component</th><th class="num" id="costOwn2">Selected strategy</th><th class="num">Buy and hold</th><th class="num">Gap</th></tr></thead><tbody><tr><th scope="row">Gross price P&amp;L</th><td class="num" id="costMonthGrossOwn"></td><td class="num" id="costMonthGrossHolding"></td><td class="num" id="costMonthGross" aria-label="Gross price P&amp;L gap"></td></tr><tr><th scope="row">Order fees</th><td class="num" id="costMonthFeesOwn"></td><td class="num" id="costMonthFeesHolding"></td><td class="num" id="costMonthFees" aria-label="Additional order fees"></td></tr><tr><th scope="row">Net P&amp;L after fees</th><td class="num" id="costMonthNetOwn"></td><td class="num" id="costMonthNetHolding"></td><td class="num" id="costMonthNet" aria-label="After-fee gap"></td></tr></tbody></table></div><p id="costMonthNote"></p>
+<small>Gap is the selected strategy minus buy and hold. Gross price P&amp;L gap minus additional order fees equals the after-fee gap. A month starts from the previous closing equity, so months add up to the full study. Fees count each filled order once, including the final liquidation in the last month.</small></details>
+<details class="guide"><summary>How cash was allocated</summary><p>At each open, exits release cash first. Eligible stocks receive one share per alphabetical pass until cash or the ten-share limit runs out. Each filled order costs $1. A partially filled position keeps that size until its exit. The final close liquidates all remaining positions.</p><p>Each daily stock contribution includes the change in the position’s closing value, sale proceeds, purchase costs and fees. These amounts add up to the portfolio’s daily change in equity.</p></details>
+<!--COVERAGE-->
+</div></main>
+<footer class="wrap">PaperArena · Simulated trades only</footer>
+<script id="feeData" type="application/json"><!--FEES--></script><script id="portfolioData" type="application/json"><!--DATA--></script><script><!--APP--></script></body></html>

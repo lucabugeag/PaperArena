@@ -1,0 +1,25 @@
+{
+  "synthetic": true,
+  "description": "Two invented stocks sharing one balance",
+  "note": "Invented prices for a hand exercise. Not market data.",
+  "matches": [
+    {
+      "id": "A",
+      "symbol": "A",
+      "holdout_start": "2001-01-17",
+      "end": "2001-01-18",
+      "rows": 13,
+      "csv": "tapes/A.csv",
+      "sha256": "0ee86f309a071954312fa4d41e59c982a5aa66b14c6f680f8006c1e34ca0c8b5"
+    },
+    {
+      "id": "B",
+      "symbol": "B",
+      "holdout_start": "2001-01-17",
+      "end": "2001-01-18",
+      "rows": 13,
+      "csv": "tapes/B.csv",
+      "sha256": "7a19fbb273422f1a217d8acbdd0ec727f3d5841659f11c44961eded0d84628fb"
+    }
+  ]
+}
