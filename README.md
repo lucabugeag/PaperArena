@@ -2,6 +2,10 @@
 
 **Compare trading strategies with buy and hold, then inspect every trade behind the result.**
 
+**[Try the interactive demo](https://lucabugeag.github.io/PaperArena/)** · [Replay one trading day at a time](https://lucabugeag.github.io/PaperArena/?view=replay)
+
+No sign-in or installation needed. Select **January 5** to see how momentum gained $133.70 that day, switch strategies, or open **Standings** to compare all four accounts after fees.
+
 PaperArena is an offline paper-trading simulator for Python 3.11+. Each strategy gets its own $10,000 account. Stocks within that account compete for the same cash. Use the dashboard to explore daily profit and loss, unfilled orders, fees and drawdowns. No broker account, API key or live feed is required.
 
 [Quick start](#quick-start) · [Simulation rules](docs/simulator.md) · [Testing](docs/testing.md) · [MIT license](LICENSE)
@@ -10,7 +14,7 @@ PaperArena is an offline paper-trading simulator for Python 3.11+. Each strategy
 
 One-day momentum earned **$810.39** after fees in this Q1 2017 simulation. Buy and hold earned **$1,247.06** on the same four stocks. The calendar shows January, while the account total covers the full quarter.
 
-![PaperArena desktop dashboard for January 2017. Momentum gained $508.22 in January and trailed buy and hold by $436.67 for the quarter.](docs/dashboard.png)
+[![Open the Q1 2017 demo. Momentum gained $508.22 in January and trailed buy and hold by $436.67 for the quarter.](docs/dashboard.png)](https://lucabugeag.github.io/PaperArena/)
 
 [View the mobile calendar](docs/mobile.png) · [Price source and reproduction steps](paperarena/examples/q1-2017/SOURCE.md)
 
@@ -43,7 +47,7 @@ python3 -m paperarena demo --historical --open
 python3 -m paperarena verify paperarena-demo
 ```
 
-Open `paperarena-demo/dashboard.html` directly if the browser did not open. Select **January 5** to inspect the $133.70 gain, **Standings** to compare all four accounts or **Replay** to advance one session at a time.
+Open `paperarena-demo/dashboard.html` directly if the browser did not open. It contains the same historical example as the online demo and works offline.
 
 A successful check prints `RESULT: VERIFIED`. It means a replay reproduced the saved numbers. It cannot establish that the source prices are accurate or that a strategy will be profitable.
 

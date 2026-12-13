@@ -1,6 +1,9 @@
 name: Offline simulator
 
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -32,3 +35,43 @@ jobs:
           persist-credentials: false
       - run: docker build -t paperarena-preview .
       - run: python3 tools/check_docker.py paperarena-preview
+
+  demo:
+    name: Build the historical demo
+    if: github.repository == 'lucabugeag/PaperArena' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Verify the historical run and stage only the dashboard
+        run: |
+          python -m paperarena demo --historical --out "$RUNNER_TEMP/q1-2017"
+          python -m paperarena verify "$RUNNER_TEMP/q1-2017"
+          mkdir "$RUNNER_TEMP/site"
+          cp "$RUNNER_TEMP/q1-2017/dashboard.html" "$RUNNER_TEMP/site/index.html"
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: ${{ runner.temp }}/site
+
+  deploy:
+    name: Publish the verified demo
+    needs: [wheel, container, demo]
+    if: github.repository == 'lucabugeag/PaperArena' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

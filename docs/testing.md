@@ -68,6 +68,12 @@ python3 tools/check_docker.py paperarena-preview
 
 The checker tests the build exclusions using dummy files, starts the historical preview on an unused loopback port and waits up to 20 seconds for startup. It checks that the process runs as a non-root user with a read-only filesystem, compares the served HTML to the image and checks that ledger and input paths are absent. It removes the test container and leaves the image available.
 
+## GitHub Pages demo
+
+The [public demo](https://lucabugeag.github.io/PaperArena/) uses the same self-contained HTML as `python -m paperarena demo --historical`. On the main repository’s `main` branch, a push or manual run of [Offline simulator](../.github/workflows/ci.yml) generates and verifies the Q1 2017 replay. Only the generated dashboard goes into the Pages artifact as `index.html`. The page embeds the public example prices and simulated trades.
+
+The deployment waits for all wheel tests and the Docker check. Pull requests and forks do not publish. To check a deployment, open the demo signed out, compare January 5 with the README and open [session replay](https://lucabugeag.github.io/PaperArena/?view=replay). Advance one day and confirm that buy and hold made four purchases.
+
 ## Before tagging a release
 
 - Confirm that the [workflow](../.github/workflows/ci.yml) passes on Linux and Windows and that the Docker job passes. Compare the installed version with the intended tag.
