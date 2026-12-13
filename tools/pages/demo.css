@@ -1,0 +1,44 @@
+
+/* The extra repository link is only present on the public site. */
+#repoLink {
+  display: inline-flex; align-items: center; gap: 4px; color: var(--ink);
+  font-size: 14px; padding: 6px 11px; border: 1px solid var(--line); border-radius: 9px;
+}
+#repoLink:hover { background: var(--raised); color: var(--accent); }
+.top nav, #replayBack { margin-left: auto; }
+@media (min-width: 801px) and (max-width: 1000px) {
+  .bar, .top nav { gap: 12px; }
+  .top nav a { font-size: 13px; }
+}
+@media (max-width: 800px) {
+  .top nav { order: 3; }
+  #replayCaption { position: sticky; left: 0; max-width: 82vw; }
+  #replayCaption::after {
+    content: "Scroll sideways for orders, fees and the benchmark →";
+    display: block; font-size: 12px; font-weight: 400; color: var(--muted); margin-top: 4px;
+  }
+  #repoLink { font-size: 13px; margin-left: 10px; }
+  body:not(.replay-view) #repoLink { margin: 0 104px 0 auto; }
+  #replayBack { font-size: 13px; }
+}
+@media (max-width: 415px) {
+  .top nav { gap: 5px; }
+  .top nav a { white-space: nowrap; font-size: clamp(11px, 3.35vw, 13px); }
+  .brand { font-size: 18px; gap: 3px; }
+  .brand svg { width: 25px; }
+  #repoLink { padding-inline: 8px; margin-left: 4px; }
+  #repoLink svg { display: none; }
+  body:not(.replay-view) #repoLink { margin-right: 97px; }
+}
+@media (max-width: 380px) {
+  /* Q1 2017 has no weekend sessions. Reserve the wider cells for trading days. */
+  .grid, .week { grid-template-columns: repeat(5, minmax(0, 1fr)) repeat(2, 24px); gap: 2px; }
+  .calendar { padding-inline: 6px; }
+  .week { font-size: 11px; }
+  .cell .amt { letter-spacing: -.06em; }
+}
+@media (max-width: 355px) {
+  .brand { font-size: 16px; }
+  .brand svg { width: 20px; }
+  #replayBack { font-size: 12px; }
+}

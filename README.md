@@ -1,20 +1,20 @@
 # PaperArena
 
-**Compare trading strategies with buy and hold, then inspect every trade behind the result.**
+**Can you beat buy and hold after fees?** Replay four stock strategies with $10,000 each on the same historical prices.
 
-**[Try the interactive demo](https://lucabugeag.github.io/PaperArena/)** · [Replay one trading day at a time](https://lucabugeag.github.io/PaperArena/?view=replay)
+**[Try the interactive demo](https://lucabugeag.github.io/PaperArena/?strategy=momentum1&date=2017-01-05&from=github)** · [Replay one trading day at a time](https://lucabugeag.github.io/PaperArena/?view=replay&from=github)
 
-No sign-in or installation needed. Select **January 5** to see how momentum gained $133.70 that day, switch strategies, or open **Standings** to compare all four accounts after fees.
+No sign-in or installation needed. One-day momentum gained **$133.70** on January 5, 2017. Tap **Vs. buy and hold** to see whether that was enough to win the day. Open **Standings** to compare the full quarter.
 
 PaperArena is an offline paper-trading simulator for Python 3.11+. Each strategy gets its own $10,000 account. Stocks within that account compete for the same cash. Use the dashboard to explore daily profit and loss, unfilled orders, fees and drawdowns. No broker account, API key or live feed is required.
 
-[Quick start](#quick-start) · [Simulation rules](docs/simulator.md) · [Testing](docs/testing.md) · [MIT license](LICENSE)
+[Quick start](#quick-start) · [Releases](https://github.com/lucabugeag/PaperArena/releases) · [Simulation rules](docs/simulator.md) · [Testing](docs/testing.md) · [Demo privacy](docs/testing.md#demo-privacy) · [MIT license](LICENSE)
 
 ## A profitable quarter can still lag the benchmark
 
 One-day momentum earned **$810.39** after fees in this Q1 2017 simulation. Buy and hold earned **$1,247.06** on the same four stocks. The calendar shows January, while the account total covers the full quarter.
 
-[![Open the Q1 2017 demo. Momentum gained $508.22 in January and trailed buy and hold by $436.67 for the quarter.](docs/dashboard.png)](https://lucabugeag.github.io/PaperArena/)
+[![Open the Q1 2017 demo. Momentum gained $508.22 in January and trailed buy and hold by $436.67 for the quarter.](docs/dashboard.png)](https://lucabugeag.github.io/PaperArena/?strategy=momentum1&date=2017-01-05&from=github)
 
 [View the mobile calendar](docs/mobile.png) · [Price source and reproduction steps](paperarena/examples/q1-2017/SOURCE.md)
 

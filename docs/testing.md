@@ -70,9 +70,19 @@ The checker tests the build exclusions using dummy files, starts the historical 
 
 ## GitHub Pages demo
 
-The [public demo](https://lucabugeag.github.io/PaperArena/) uses the same self-contained HTML as `python -m paperarena demo --historical`. On the main repository’s `main` branch, a push or manual run of [Offline simulator](../.github/workflows/ci.yml) generates and verifies the Q1 2017 replay. Only the generated dashboard goes into the Pages artifact as `index.html`. The page embeds the public example prices and simulated trades.
+The [public demo](https://lucabugeag.github.io/PaperArena/) starts with the same Q1 2017 simulation as `python -m paperarena demo --historical`. On the main repository’s `main` branch, a push or manual run of [Offline simulator](../.github/workflows/ci.yml) generates and verifies the historical run. [The Pages build](../tools/build_pages.py) adds sharing metadata, a GitHub link, small-screen styles and usage counts to a separate copy. Only `index.html` and `social-preview.png` go into the Pages artifact. The page embeds the public example prices and simulated trades.
 
 The deployment waits for all wheel tests and the Docker check. Pull requests and forks do not publish. To check a deployment, open the demo signed out, compare January 5 with the README and open [session replay](https://lucabugeag.github.io/PaperArena/?view=replay). Advance one day and confirm that buy and hold made four purchases.
+
+### Demo privacy
+
+The Python package, saved dashboards and Docker preview contain no analytics. Only the official GitHub Pages demo sends [GoatCounter](https://www.goatcounter.com/help/privacy) a page count and a small set of fixed event names. The demo sets no cookies, uses no browser storage for analytics and loads no third-party scripts. Enable Global Privacy Control or Do Not Track to prevent these requests. The demo also works when analytics is blocked.
+
+- A visit counts under `/PaperArena/`. Actions count at most once per page load for opening standings, changing strategy, comparing with buy and hold, opening replay, stepping through replay and following the GitHub link.
+- Links can include `?from=github`, `?from=reddit`, `?from=hn`, `?from=linkedin` or `?from=discord`. Only the matching fixed label counts. A copied link retains its label, so these counts estimate which links people used. Other values, actual referring URLs, dates, symbols and strategy choices are never included in analytics requests.
+- Like any web request, the connection exposes an IP address and browser headers to the receiving service. GoatCounter uses them in memory for up to eight hours to estimate visits. Individual page records, referrers, location, browser, screen size and language collection are disabled. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) separately handles hosting requests.
+
+Run `node --test tools/pages/analytics.test.cjs` to check [the counting code](../tools/pages/analytics.js) with simulated requests. Node is only needed for these web tests.
 
 ## Before tagging a release
 
