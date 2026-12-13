@@ -7,6 +7,10 @@
 !paperarena/__init__.py
 !paperarena/__main__.py
 !paperarena/arena.py
+!paperarena/assets/builder.css
+!paperarena/assets/builder.html
+!paperarena/assets/builder_engine.js
+!paperarena/assets/builder_ui.js
 !paperarena/assets/shared_app.js
 !paperarena/assets/shared_layout.html
 !paperarena/assets/style.css

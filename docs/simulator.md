@@ -86,3 +86,19 @@ python -m paperarena.plan check runs/study.json --digest YOUR_SAVED_DIGEST --pan
 ```
 
 Replace `YOUR_SAVED_DIGEST` with the value you kept. This checks consistency with the saved plan. It supplies no independent timestamp. Each stock gets a separate account in this experiment, so the mean result can differ from the shared portfolio.
+
+## Strategy builder
+
+**Build a strategy** opens an exploratory comparison using the saved run's price data. It creates two temporary accounts and leaves the four saved strategies and verification files unchanged. Both start with the chosen cash ($1 to $1,000,000) and pay the same fee ($0 to $100) on each filled order, including final sales. Inputs accept up to two decimal places. Prices retain the precision in the run.
+
+Each stock starts out of the market. Choose one entry rule and one exit rule. Entry applies while the target is cash, exit while the target is shares. The last completed close sets the target for the next open. Eleven complete warm-up closes per stock are required.
+
+| Signal | Condition at the close |
+| --- | --- |
+| Gains more than / Falls at least | Compare against the close 1 to 10 sessions earlier. A gain must exceed the threshold. A decline can equal it. A zero decline threshold includes a flat close. |
+| Above / At or below average | Compare with the simple average of the last 2 to 10 closes, including this one. |
+| New closing high / low | Beat every one of the prior 1 to 10 closes in the selected direction. A tie does not count. |
+
+Buy and hold targets shares in all stocks from the first open. Both accounts sell before buying. Whole shares are allocated one per stock per pass in symbol order, up to the saved share cap. An unfilled target can retry at the next open. A partial position is held at that size until sold. All remaining shares are sold on the last close.
+
+The chart shows equity less starting cash at each close, including fees paid so far. The final gap is the strategy's ending cash minus buy and hold's ending cash. Maximum drawdown is the largest percentage decline from a previous peak in closing equity, including starting cash. No spreads, slippage, taxes, dividends or interest are modeled.

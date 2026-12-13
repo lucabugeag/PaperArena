@@ -75,6 +75,8 @@
   // ever written into the view. It is playback of results the file already holds, not a blind test.
   if (params.get("view") === "replay" && element("replay")) { startReplay(); return; }
   if (element("replay")) element("replay").remove();
+  if (params.get("view") === "builder") { startBuilder(studies[study], dollars, returnText, model); return; }
+  element("builder").remove();
   function sourceLabel() {
     const label = studies[study].local || "";
     if (label.startsWith("Historical prices")) return "Historical prices";
@@ -1496,6 +1498,9 @@
     const months = [...new Set(days.map(d => d.slice(0,7)))];
     const monthLabel = m => new Intl.DateTimeFormat("en-US", {month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(m+"-01T12:00:00Z"));
     element("study").value = study;
+    const builderParams = new URLSearchParams({view:"builder"});
+    if (model !== "buy_hold") builderParams.set("strategy", model);
+    element("builderEntry").href = "?" + builderParams;
     if (element("replayEntry")) element("replayEntry").href = "?" + new URLSearchParams(Object.keys(studies).length > 1 ? {view: "replay", study} : {view: "replay"});
     const local = Boolean(studies[study].local);
     document.body.classList.toggle("local-run", local);

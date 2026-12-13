@@ -228,13 +228,17 @@ def page_html(study: dict, sources: Optional[str] = None, *, heading: str = "Loc
     """One self-contained page from the shared dashboard sources, holding only this run."""
     sources = sources or os.path.join(_HERE, "assets")
     parts = {}
-    for token, name in (("LAYOUT", "shared_layout.html"), ("APP", "shared_app.js"), ("STYLE", "style.css")):
+    for token, name in (("LAYOUT", "shared_layout.html"), ("APP", "shared_app.js"), ("STYLE", "style.css"),
+                        ("BUILDER", "builder.html"), ("BUILDER_STYLE", "builder.css"),
+                        ("ENGINE", "builder_engine.js"), ("UI", "builder_ui.js")):
         try:
             with open(os.path.join(sources, name), encoding="utf-8") as f:
                 parts[token] = f.read()
         except OSError as e:
             raise RunProblem("the dashboard source %s cannot be read: %s" % (name, e))
-    html = parts.pop("LAYOUT")
+    html = parts.pop("LAYOUT").replace("<!--BUILDER-->", parts["BUILDER"])
+    parts["APP"] = "\n".join((parts["ENGINE"], parts["UI"], parts["APP"]))
+    parts["STYLE"] += "\n" + parts["BUILDER_STYLE"]
     for token in ("DATA", "APP", "STYLE"):
         if html.count("<!--%s-->" % token) != 1:
             raise RunProblem("the dashboard layout has no single %s slot" % token)

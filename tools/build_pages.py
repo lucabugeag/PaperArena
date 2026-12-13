@@ -9,7 +9,7 @@ REPO = "https://github.com/lucabugeag/PaperArena"
 SITE = "https://lucabugeag.github.io/PaperArena/"
 TITLE = "PaperArena | Paper trading and backtesting demo"
 DESCRIPTION = (
-    "Can you beat buy and hold after fees? Replay four strategies on Q1 2017 "
+    "Build a strategy without code and compare it with buy and hold after fees on Q1 2017 "
     "stock prices. Inspect simulated trades and daily profit and loss in your browser."
 )
 

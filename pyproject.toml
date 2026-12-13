@@ -22,6 +22,7 @@ include-package-data = false
 
 [tool.setuptools.package-data]
 paperarena = [
+    "assets/builder.html", "assets/builder.css", "assets/builder_engine.js", "assets/builder_ui.js",
     "assets/shared_layout.html", "assets/shared_app.js", "assets/style.css",
     "fixtures/arena-synthetic.csv", "fixtures/two-asset-tape.csv",
     "examples/q1-2017/AAPL.csv", "examples/q1-2017/AMZN.csv",

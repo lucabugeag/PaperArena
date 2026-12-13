@@ -1,0 +1,67 @@
+<section id="builder" hidden aria-labelledby="builderTitle">
+  <div class="intro">
+    <div><h1 id="builderTitle">Strategy builder</h1><p id="builderPeriod"></p></div>
+    <a href="?">Back to portfolio</a>
+  </div>
+  <div class="builderGrid">
+    <form id="rules" class="surface" novalidate>
+      <div class="ruleHeading"><h2>Your rules</h2><button type="button" id="clearRules">Reset</button></div>
+      <label>Starting point
+        <select name="preset">
+          <option value="momentum1">One-day momentum</option>
+          <option value="sma5">Five-close average</option>
+          <option value="breakout10">Ten-close breakout</option>
+          <option value="custom">Custom rules</option>
+        </select>
+      </label>
+      <fieldset><legend>Buy when</legend><div class="ruleRow">
+        <label>Signal<select name="entry" aria-label="Buy signal"></select></label>
+        <label>Sessions<input name="entryDays" inputmode="numeric" aria-label="Buy lookback in sessions"></label>
+        <label>Change (%)<input name="entryPct" inputmode="decimal" aria-label="Buy threshold percent"></label>
+      </div><small id="entryHint"></small></fieldset>
+      <fieldset><legend>Sell when</legend><div class="ruleRow">
+        <label>Signal<select name="exit" aria-label="Sell signal"></select></label>
+        <label>Sessions<input name="exitDays" inputmode="numeric" aria-label="Sell lookback in sessions"></label>
+        <label>Change (%)<input name="exitPct" inputmode="decimal" aria-label="Sell threshold percent"></label>
+      </div><small id="exitHint"></small></fieldset>
+      <div class="ruleCash">
+        <label>Starting cash ($)<input name="start" inputmode="decimal"></label>
+        <label>Fee per order ($)<input name="fee" inputmode="decimal"></label>
+      </div>
+      <p class="loss" role="alert" id="ruleError" hidden></p>
+      <button class="primary" type="submit" id="testRules">Run comparison</button>
+    </form>
+    <section class="surface" id="comparison" aria-labelledby="resultTitle" tabindex="-1">
+      <p id="dirty" role="status" hidden>Rules changed. Run the comparison to see new results.</p>
+      <div id="resultPanel">
+        <div class="ruleHeading"><h2 id="resultTitle">Profit after fees</h2><a id="ruleLink">Link to this test</a></div>
+        <p id="outcome" aria-live="polite"></p>
+        <div class="curveKey"><span>Your strategy <strong id="yourNet"></strong></span><span>Buy and hold <strong id="holdNet"></strong></span></div>
+        <div id="raceChart"></div>
+        <div class="scrub">
+          <input type="range" min="0" step="1" id="inspectRun" aria-label="Inspect a trading day">
+          <div id="inspectValues"></div>
+        </div>
+        <table id="resultStats">
+          <thead><tr><th scope="col">Full period</th><th scope="col">Yours</th><th scope="col">Buy and hold</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <small id="ruleSummary"></small>
+      </div>
+    </section>
+  </div>
+  <details class="guide" id="builderOrders">
+    <summary>Inspect filled orders</summary>
+    <label>Account<select id="logAccount"><option value="mine">Your strategy</option><option value="hold">Buy and hold</option></select></label>
+    <p id="orderNote"></p>
+    <div class="scroll"><table><thead><tr><th>Date</th><th>Session</th><th>Stock</th><th>Order</th><th>Shares</th><th>Price</th><th>Fee</th><th>Cash after</th></tr></thead><tbody id="tradeLog"></tbody></table></div>
+  </details>
+  <details class="guide">
+    <summary>How the test works</summary>
+    <p id="ruleSource"></p>
+    <p>Both accounts start fresh with the same cash, stocks, prices, share cap and fee per filled order. Buy and hold requests each stock at the first open and holds until the last close. A strategy can trail it even when both make money.</p>
+    <p>Each stock starts with a cash target. Eleven earlier closes supply the first signal. When out, only the buy rule can switch the target to shares. When in, only the sell rule can switch it back to cash. The next open processes sells before buys. Stocks take turns buying one whole share in alphabetical order. A missed buy can retry while the target stays in. Partial fills stay at that size until sold.</p>
+    <p>The final close sells all remaining shares and charges the same fee. Drawdown measures the largest percentage drop from an earlier peak at the close, including starting cash. The test ignores spreads, slippage, dividends, taxes and interest.</p>
+    <p>These are exploratory simulations on already visible prices. Repeatedly adjusting rules to fit this period can make them look better than they are. Check a different period before drawing conclusions. Saved results and the four original accounts stay unchanged.</p>
+  </details>
+</section>

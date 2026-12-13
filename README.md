@@ -1,14 +1,24 @@
 # PaperArena
 
-**Can you beat buy and hold after fees?** Replay four stock strategies with $10,000 each on the same historical prices.
+**Can you beat buy and hold after fees?** Build a strategy without writing code or replay four stock strategies on the same historical prices.
 
-**[Try the interactive demo](https://lucabugeag.github.io/PaperArena/?strategy=momentum1&date=2017-01-05&from=github)** · [Replay one trading day at a time](https://lucabugeag.github.io/PaperArena/?view=replay&from=github)
+**[Build a strategy](https://lucabugeag.github.io/PaperArena/?view=builder&from=github)** · **[Try the interactive demo](https://lucabugeag.github.io/PaperArena/?strategy=momentum1&date=2017-01-05&from=github)** · [Replay one trading day at a time](https://lucabugeag.github.io/PaperArena/?view=replay&from=github)
 
 No sign-in or installation needed. One-day momentum gained **$133.70** on January 5, 2017. Tap **Vs. buy and hold** to see whether that was enough to win the day. Open **Standings** to compare the full quarter.
 
 PaperArena is an offline paper-trading simulator for Python 3.11+. Each strategy gets its own $10,000 account. Stocks within that account compete for the same cash. Use the dashboard to explore daily profit and loss, unfilled orders, fees and drawdowns. No broker account, API key or live feed is required.
 
 [Quick start](#quick-start) · [Releases](https://github.com/lucabugeag/PaperArena/releases) · [Simulation rules](docs/simulator.md) · [Testing](docs/testing.md) · [Demo privacy](docs/testing.md#demo-privacy) · [MIT license](LICENSE)
+
+## Build your own strategy
+
+Open **Build a strategy** from the dashboard. Choose a starting rule, then edit the buy and sell signals independently. Try buying at a new seven-session closing high and selling at or below the five-session average. Set the starting cash and fee per filled order, then choose **Run comparison**.
+
+- Drag the chart slider to compare cumulative profit at each close. The table shows full-period results for both accounts.
+- Open **Inspect filled orders** to trace trades, fees and cash. Both accounts use the same stocks, dates and ten-share limit per stock.
+- On the public demo, **Copy test link** saves the settings in the link. Anyone you send it to can see the inputs. The offline dashboard uses the prices in your own run.
+
+The [builder rules](docs/simulator.md#strategy-builder) run in your browser. Trying many settings on one quarter can overfit those prices. Use another period to check your idea.
 
 ## A profitable quarter can still lag the benchmark
 
@@ -27,7 +37,7 @@ We selected a profitable example to illustrate the dashboard. The prices are his
 | Five-close average | $10,546.62 | $58 | +$546.62 | −$700.44 |
 | Ten-close breakout | $10,538.89 | $18 | +$538.89 | −$708.17 |
 
-Momentum paid $114 more in fees than buy and hold. The remaining $322.67 of the gap came from differences in gross trading results. All balances include the cost of selling remaining positions at the final close.
+Momentum paid $114 more in fees than buy and hold. The remaining $322.67 of the gap came from differences in gross trading results. Rerunning with zero fees changes which shares fit in the account. In that run the gap is $304.64. All balances include the cost of selling remaining positions at the final close.
 
 ## Quick start
 

@@ -74,6 +74,12 @@ The [public demo](https://lucabugeag.github.io/PaperArena/) starts with the same
 
 The deployment waits for all wheel tests and the Docker check. Pull requests and forks do not publish. To check a deployment, open the demo signed out, compare January 5 with the README and open [session replay](https://lucabugeag.github.io/PaperArena/?view=replay). Advance one day and confirm that buy and hold made four purchases.
 
+### Strategy builder checks
+
+Run `node --test tools/pages/builder.test.cjs` from the checkout with Python on PATH. It builds fresh synthetic and historical demos and checks every preset and buy and hold against the Python balances, fills, drawdown and fees. The tests also cover next-open timing, shared cash, an exact threshold, mixed signals and invalid inputs.
+
+In the historical demo, open **Build a strategy** and check the default gap of $436.67 behind buy and hold. Set the order fee to zero and run again. The gap should narrow to $304.64. Check the January 9 MSFT buy in **Inspect filled orders**. With zero fees momentum buys three shares, up from two at $1 per order. Reload the hosted test link to check that its settings survive. Rule parameters are kept in the URL fragment and omitted from analytics.
+
 ### Demo privacy
 
 The Python package, saved dashboards and Docker preview contain no analytics. Only the official GitHub Pages demo sends [GoatCounter](https://www.goatcounter.com/help/privacy) a page count and a small set of fixed event names. The demo sets no cookies, uses no browser storage for analytics and loads no third-party scripts. Enable Global Privacy Control or Do Not Track to prevent these requests. The demo also works when analytics is blocked.
