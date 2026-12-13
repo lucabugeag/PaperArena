@@ -63,7 +63,9 @@ test("send only fixed labels once with no credentials or referring URL", () => {
   for (const {options} of result.calls) {
     assert.equal(options.credentials, "omit");
     assert.equal(options.referrerPolicy, "no-referrer");
-    assert.equal(options.redirect, "error");
+    assert.equal(options.mode, "no-cors");
+    // Browsers reject no-cors requests unless redirect mode is the default "follow".
+    assert.equal(options.redirect ?? "follow", "follow");
     assert.equal(options.cache, "no-store");
     assert.equal(options.body, undefined);
   }

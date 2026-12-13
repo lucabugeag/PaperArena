@@ -16,6 +16,7 @@ DESCRIPTION = (
 HEAD = f"""<title>{TITLE}</title>
 <meta name="description" content="{DESCRIPTION}">
 <meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="connect-src https://lucabugeag.goatcounter.com">
 <link rel="canonical" href="{SITE}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{SITE}">

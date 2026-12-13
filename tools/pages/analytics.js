@@ -15,7 +15,7 @@
     // Never forward cookies, the referring page or the current URL. No remote code.
     window.fetch(url, {
       mode: "no-cors", credentials: "omit", referrerPolicy: "no-referrer",
-      cache: "no-store", redirect: "error", keepalive: true
+      cache: "no-store", keepalive: true
     }).catch(() => {}); // Blocking counts must never interrupt the demo.
   }
 
