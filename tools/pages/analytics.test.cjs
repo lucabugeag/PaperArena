@@ -10,7 +10,7 @@ const endpoint = "https://lucabugeag.goatcounter.com/count?p=";
 const view = endpoint + "%2FPaperArena%2F";
 const event = name => endpoint + name + "&e=1";
 
-function load({origin, pathname, search, privacy, dnt, frame, replay} = {}) {
+function load({origin, pathname, search, privacy, dnt, frame, replay, builder} = {}) {
   const calls = [];
   const listeners = new Map();
   const window = {
@@ -21,7 +21,7 @@ function load({origin, pathname, search, privacy, dnt, frame, replay} = {}) {
   };
   window.top = frame ? {} : window;
   const document = {
-    body: {classList: {contains: name => name === "replay-view" && replay}},
+    body: {classList: {contains: name => name === "builder-view" ? builder : name === "replay-view" && replay}},
     querySelector: selector => ({
       selector,
       addEventListener(type, fn) { listeners.set(selector + " " + type, fn); }
@@ -43,7 +43,8 @@ function load({origin, pathname, search, privacy, dnt, frame, replay} = {}) {
 test("only the official hosted demo can count, and privacy signals prevent all calls", () => {
   for (const options of [
     {origin: "null"}, {origin: "http://localhost"}, {origin: "https://fork.github.io"},
-    {pathname: "/AnotherProject/"}, {privacy: true}, {dnt: "1"}, {frame: true}
+    {pathname: "/AnotherProject/"}, {privacy: true}, {dnt: "1"}, {frame: true},
+    {builder: true, privacy: true}, {builder: true, dnt: "1"}, {builder: true, frame: true}
   ]) {
     const result = load(options);
     assert.deepEqual(result.urls(), []);
@@ -69,6 +70,19 @@ test("send only fixed labels once with no credentials or referring URL", () => {
     assert.equal(options.cache, "no-store");
     assert.equal(options.body, undefined);
   }
+});
+
+test("builder opens and successful manual comparisons are separate fixed events", () => {
+  const result = load({builder:true, search:"?view=builder&from=reddit&fee=private"});
+  const opened = [view, event("from-reddit"), event("open-builder")];
+  assert.deepEqual(result.urls(), opened);
+  assert.ok(!result.listeners.has("#rules submit"));
+  assert.ok(!result.listeners.has("#testRules click"));
+  const complete = result.listeners.get("#rules paperarena:comparison");
+  complete({detail:{start:2000, fee:0.50}});
+  complete();
+  assert.deepEqual(result.urls(), [...opened, event("run-comparison")]);
+  assert.ok(result.calls.every(({options}) => !options.body && options.referrerPolicy === "no-referrer"));
 });
 
 test("ignore arbitrary campaign input and distinguish replay opens from actual steps", () => {

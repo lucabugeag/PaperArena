@@ -32,7 +32,11 @@
   const on = (selector, type, label) =>
     document.querySelector(selector)?.addEventListener(type, () => count(label), {once: true});
   on("#repoLink", "click", "open-github");
-  if (document.body.classList.contains("replay-view")) {
+  if (document.body.classList.contains("builder-view")) {
+    count("open-builder");
+    // Only a successful manual submission emits this event. No form data is read.
+    on("#rules", "paperarena:comparison", "run-comparison");
+  } else if (document.body.classList.contains("replay-view")) {
     count("open-replay");
     // The status changes for both button clicks and keyboard steps.
     const observer = new MutationObserver(() => {

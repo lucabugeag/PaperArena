@@ -189,7 +189,7 @@ function startBuilder(study, dollars, returnText, initial) {
     ledger();
   }
 
-  function run() {
+  function run(updateAddress = true) {
     const values = {};
     for (const key of fields) {
       const input = controls[key];
@@ -209,7 +209,7 @@ function startBuilder(study, dollars, returnText, initial) {
     $("ruleLink").href = "?view=builder#" + new URLSearchParams(values);
     $("ruleLink").hidden = location.protocol === "file:";
     $("ruleLink").textContent = navigator.clipboard ? "Copy test link" : "Link to this test";
-    if (!$("ruleLink").hidden) {
+    if (updateAddress && !$("ruleLink").hidden) {
       try { history.replaceState(null, "", $("ruleLink").href); } catch { /* Link remains available. */ }
     }
     return true;
@@ -223,7 +223,9 @@ function startBuilder(study, dollars, returnText, initial) {
 
   form.addEventListener("submit", event => {
     event.preventDefault();
-    if (run() && matchMedia("(max-width: 860px)").matches) {
+    if (!run()) return;
+    form.dispatchEvent(new Event("paperarena:comparison"));
+    if (matchMedia("(max-width: 860px)").matches) {
       $("comparison").focus({preventScroll:true});
       $("comparison").scrollIntoView({block:"start"});
     }
@@ -236,7 +238,7 @@ function startBuilder(study, dollars, returnText, initial) {
       await navigator.clipboard.writeText($("ruleLink").href);
       $("ruleLink").textContent = "Link copied";
     } catch {
-      $("ruleLink").textContent = "Copy from address bar";
+      $("ruleLink").textContent = "Hold or right-click to copy";
     }
   };
   $("logAccount").onchange = ledger;
@@ -257,7 +259,8 @@ function startBuilder(study, dollars, returnText, initial) {
       }
     }
     explain();
-    run();
+    // Keep the incoming link intact until a visitor changes the test.
+    run(false);
   }
   window.addEventListener("hashchange", () => {
     if (location.hash.startsWith("#entry=")) restore();
