@@ -101,4 +101,6 @@ Each stock starts out of the market. Choose one entry rule and one exit rule. En
 
 Buy and hold targets shares in all stocks from the first open. Both accounts sell before buying. Whole shares are allocated one per stock per pass in symbol order, up to the saved share cap. An unfilled target can retry at the next open. A partial position is held at that size until sold. All remaining shares are sold on the last close.
 
+**What if trading fees were zero?** reruns both accounts with the same prices, rules and starting cash. Each gap is your strategy's net profit minus buy and hold's net profit. The change in that gap equals the difference in fees paid (yours minus buy and hold's) plus the effect of changed orders. A positive change favors your strategy. A missing purchase counts as zero shares. With a $1 fee in the historical momentum example, removing fees improves the gap by $132.03. Of that, $114 comes from fees and $18.03 from different trades.
+
 The chart shows equity less starting cash at each close, including fees paid so far. The final gap is the strategy's ending cash minus buy and hold's ending cash. Maximum drawdown is the largest percentage decline from a previous peak in closing equity, including starting cash. No spreads, slippage, taxes, dividends or interest are modeled.

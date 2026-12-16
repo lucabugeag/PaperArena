@@ -46,6 +46,13 @@ body.builder-view #repoLink { margin: 0 0 0 auto !important; }
 #resultStats :first-child:is(td,th) { text-align: left; color: var(--muted); }
 #resultStats th:nth-child(2) { color: var(--accent); }
 #resultStats th:last-child { color: var(--benchmark); }
+#feeImpact { margin-top: 15px; border-top: 1px solid var(--line); padding-top: 12px; }
+#feeImpact summary { color: var(--accent); }
+#feeImpact p, #feeImpact dl { font-size: 14px; }
+#feeImpact dl > div { display: flex; justify-content: space-between; gap: 12px; padding-block: 4px; }
+#feeImpact dl > div:nth-child(3) { border-top: 1px solid var(--line); margin-top: 5px; padding-top: 9px; }
+#feeImpact dt { color: var(--muted); }
+#feeImpact dd { text-align: right; font-weight: 600; }
 #builderOrders label { display: block; margin-top: 16px; }
 #builderOrders td { white-space: nowrap; }
 #builder .guide p { max-width: 88ch; font-size: 14px; }

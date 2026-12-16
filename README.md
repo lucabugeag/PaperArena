@@ -15,6 +15,7 @@ PaperArena is an offline paper-trading simulator for Python 3.11+. Each strategy
 Open **Build a strategy** from the dashboard. Choose a starting rule, then edit the buy and sell signals independently. Try buying at a new seven-session closing high and selling at or below the five-session average. Set the starting cash and fee per filled order, then choose **Run comparison**.
 
 - Drag the chart slider to compare cumulative profit at each close. The table shows full-period results for both accounts.
+- Open **What if trading fees were zero?** to see how much of the gap comes from fees and which purchases change when the money is available to invest.
 - Open **Inspect filled orders** to trace trades, fees and cash. Both accounts use the same stocks, dates and ten-share limit per stock.
 - On the public demo, **Copy test link** saves the settings in the link. Anyone you send it to can see the inputs. The offline dashboard uses the prices in your own run.
 

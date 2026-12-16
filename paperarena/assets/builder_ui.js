@@ -161,6 +161,35 @@ function startBuilder(study, dollars, returnText, initial) {
     inspect();
   }
 
+  function showFees() {
+    if (!result || !$("feeImpact").open) return;
+    const {settings} = result;
+    const zero = settings.fee === 0n;
+    $("feeImpact").querySelector("dl").hidden = $("feeOrders").hidden = zero;
+    if (zero) {
+      $("feeResult").textContent = "Both accounts already pay $0 per order. Try a positive fee to see its effect.";
+      return;
+    }
+    result.impact ??= StrategyBuilder.feeImpact(study, settings, result);
+    const {paidGap, freeGap, direct, allocation, change, mineBuy, holdBuy} = result.impact;
+    const magnitude = dollars(change < 0n ? -change : change);
+    $("feeResult").textContent = change === 0n ? "Your result relative to buy and hold stays the same without fees." :
+      "Without fees, your result relative to buy and hold " +
+      (change > 0n ? "improves" : "worsens") + " by " + magnitude + ".";
+    for (const [id, value] of Object.entries({gapPaid:paidGap, gapFree:freeGap, gapFees:direct, gapOrders:allocation})) {
+      $(id).textContent = signed(value);
+      $(id).className = value > 0n ? "gain" : value < 0n ? "loss" : "zero";
+    }
+    const describe = (name, buy) => "On " + day(buy.date) + ", " + name + " bought " +
+      buy.free + " " + buy.symbol + (buy.free === 1 ? " share" : " shares") +
+      " without fees and " + buy.paid + " with fees.";
+    const changes = [];
+    if (mineBuy) changes.push(describe("your strategy", mineBuy));
+    if (holdBuy) changes.push(describe("buy and hold", holdBuy));
+    $("feeOrders").textContent = changes.length ?
+      changes.join(" ") : "Both accounts made exactly the same trades as before.";
+  }
+
   function render(settings) {
     const {mine, hold} = result;
     const gap = mine.net - hold.net;
@@ -187,6 +216,7 @@ function startBuilder(study, dollars, returnText, initial) {
     $("inspectRun").value = rows.length - 1;
     chart();
     ledger();
+    showFees();
   }
 
   function run(updateAddress = true) {
@@ -198,7 +228,7 @@ function startBuilder(study, dollars, returnText, initial) {
     let settings;
     try {
       settings = options(values, unit);
-      result = {mine:simulate(study, settings), hold:simulate(study, settings, true)};
+      result = {settings, mine:simulate(study, settings), hold:simulate(study, settings, true)};
     } catch (error) {
       invalidate();
       $("ruleError").textContent = error.message;
@@ -243,6 +273,7 @@ function startBuilder(study, dollars, returnText, initial) {
   };
   $("logAccount").onchange = ledger;
   $("builderOrders").ontoggle = ledger;
+  $("feeImpact").ontoggle = showFees;
   window.addEventListener("resize", chart);
 
   function restore() {

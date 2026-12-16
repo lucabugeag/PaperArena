@@ -4,7 +4,7 @@ const {execFileSync} = require("node:child_process");
 const {mkdtempSync, readFileSync, rmSync} = require("node:fs");
 const {tmpdir} = require("node:os");
 const {join} = require("node:path");
-const {options, simulate, presets} = require("../../paperarena/assets/builder_engine.js");
+const {options, simulate, presets, feeImpact} = require("../../paperarena/assets/builder_engine.js");
 
 const defaults = {entry:"up", entryDays:"1", entryPct:"0", exit:"down", exitDays:"1", exitPct:"0", start:"10000", fee:"1"};
 
@@ -117,6 +117,28 @@ test("a mixed strategy sells before a new buy and frees the same cash", () => {
   assert.equal(simulate(tape,rules,true).net,150n);
 });
 
+test("zero fees leave positions unchanged and the breakdown neutral", () => {
+  const tape = sample([[[1000n,1100n]]]);
+  const settings = custom({start:"20",fee:"0"});
+  const pair = {mine:simulate(tape, settings), hold:simulate(tape, settings, true)};
+  assert.deepEqual(feeImpact(tape,settings,pair), {
+    paidGap:0n, freeGap:0n, change:0n, direct:0n, allocation:0n, mineBuy:null, holdBuy:null
+  });
+});
+
+test("a previously unaffordable purchase can favor buy and hold", () => {
+  const tape = sample([[[1000n,1250n]]]);
+  const settings = custom({start:"10", fee:"1", entryPct:"50"});
+  const pair = {mine:simulate(tape, settings), hold:simulate(tape, settings, true)};
+  const before = structuredClone(pair);
+  assert.deepEqual(feeImpact(tape,settings,pair), {
+    paidGap:0n, freeGap:-250n, change:-250n, direct:0n, allocation:-250n,
+    mineBuy:null, holdBuy:{date:"0", symbol:"0", paid:0, free:1}
+  });
+  assert.deepEqual(pair,before);
+  assert.equal(settings.fee,100n);
+});
+
 test("historical fees and cash change the allocation, not just the final subtraction", () => {
   const study = example(["--historical"]);
   // Reference values from shared_portfolio.run_portfolio with the same cash and fee.
@@ -130,6 +152,18 @@ test("historical fees and cash change the allocation, not just the final subtrac
   const januaryBuy = run => run.fills.find(f => f.date === "2017-01-09" && f.symbol === "MSFT" && f.shares > 0);
   assert.equal(januaryBuy(mine).shares,3);
   assert.equal(januaryBuy(simulate(study,customSettings("10000","1"))).shares,2);
+
+  const paid = customSettings("10000","1");
+  const impact = feeImpact(study, paid, {
+    mine:simulate(study, paid), hold:simulate(study, paid, true)
+  });
+  same(impact.paidGap,-436670);
+  same(impact.freeGap,-304640);
+  same(impact.change,132030);
+  same(impact.direct,114000);
+  same(impact.allocation,18030);
+  assert.deepEqual(impact.mineBuy, {date:"2017-01-09", symbol:"MSFT", paid:2, free:3});
+  assert.equal(impact.holdBuy, null);
 
   const small = customSettings("2000","0.50");
   same(simulate(study, small).net,124385);

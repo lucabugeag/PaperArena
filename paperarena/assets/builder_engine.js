@@ -121,6 +121,39 @@ const StrategyBuilder = (() => {
     }
     return {days, fills, cash, net:cash - start, fees:fee * BigInt(fills.length), drawdown, missed};
   }
-  return {options, simulate, presets};
+
+  // The first difference must be a buy: both accounts have identical positions
+  // and exit signals until an allocation changes. Missing orders count as zero.
+  function firstChangedBuy(paid, free) {
+    const buys = account => account.fills.filter(fill => fill.shares > 0);
+    const a = buys(paid), b = buys(free);
+    for (let i = 0; i < Math.max(a.length, b.length); i++) {
+      const x = a[i], y = b[i];
+      if (x && y && x.date === y.date && x.symbol === y.symbol) {
+        if (x.shares === y.shares) continue;
+        return {date:x.date, symbol:x.symbol, paid:x.shares, free:y.shares};
+      }
+      if (!y || (x && (x.date < y.date || (x.date === y.date && x.symbol < y.symbol)))) {
+        return {date:x.date, symbol:x.symbol, paid:x.shares, free:0};
+      }
+      return {date:y.date, symbol:y.symbol, paid:0, free:y.shares};
+    }
+    return null;
+  }
+
+  function feeImpact(study, settings, {mine, hold}) {
+    // Removing fees changes purchasing power, so recompute both accounts from day one.
+    const free = {...settings, fee:0n};
+    const freeMine = settings.fee ? simulate(study, free) : mine;
+    const freeHold = settings.fee ? simulate(study, free, true) : hold;
+    const paidGap = mine.net - hold.net, freeGap = freeMine.net - freeHold.net;
+    const direct = mine.fees - hold.fees;
+    const change = freeGap - paidGap;
+    return {
+      paidGap, freeGap, change, direct, allocation:change - direct,
+      mineBuy:firstChangedBuy(mine, freeMine), holdBuy:firstChangedBuy(hold, freeHold)
+    };
+  }
+  return {options, simulate, presets, feeImpact};
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = StrategyBuilder;
